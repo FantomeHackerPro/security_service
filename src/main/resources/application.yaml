@@ -1,3 +1,56 @@
 spring:
   application:
-    name: demo
+    name: aspen-security-service
+  datasource:
+    url: ${SECURITY_DB_URL:jdbc:postgresql://localhost:5432/security_db}
+    username: ${SECURITY_DB_USERNAME:postgres}
+    password: ${SECURITY_DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+security:
+  cors:
+    allowed-origins: []
+  jwt:
+    issuer-uri: ${SECURITY_JWT_ISSUER_URI:}
+    jwk-set-uri: ${SECURITY_JWT_JWK_SET_URI:}
+    audiences: []
+  decision:
+    # OPEN-SEC-07 : le client appelant est derive du JWT (claim `azp`, repli `client_id`).
+    # OPEN-SEC-03 : statut du compte transmis par claim ; confirme via Identity pour les actions sensibles.
+    client-service-claim: ${SECURITY_DECISION_CLIENT_SERVICE_CLAIM:azp}
+    account-status-claim: ${SECURITY_DECISION_ACCOUNT_STATUS_CLAIM:account_status}
+  audit:
+    retention:
+      # OPEN-SEC-08 (option 2) : duree provisoire par type, parametrable par profil.
+      change-audit-days: ${SECURITY_AUDIT_CHANGE_RETENTION_DAYS:1095}
+      decision-audit-days: ${SECURITY_AUDIT_DECISION_RETENTION_DAYS:365}
+
+server:
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"

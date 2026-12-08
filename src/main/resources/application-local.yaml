@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: ${SECURITY_DB_URL:jdbc:postgresql://localhost:5432/security_db}
+    username: ${SECURITY_DB_USERNAME:postgres}
+    password: ${SECURITY_DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+security:
+  cors:
+    allowed-origins:
+      - ${SECURITY_CORS_ALLOWED_ORIGIN:http://localhost:4200}
+  jwt:
+    issuer-uri: ${SECURITY_JWT_ISSUER_URI:http://localhost:8080/realms/aspen}
+
+logging:
+  level:
+    fr.ece.security_service: DEBUG

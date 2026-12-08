@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: ${SECURITY_DB_URL}
+    username: ${SECURITY_DB_USERNAME}
+    password: ${SECURITY_DB_PASSWORD}
+
+security:
+  cors:
+    allowed-origins: ${SECURITY_CORS_ALLOWED_ORIGINS}
+  jwt:
+    issuer-uri: ${SECURITY_JWT_ISSUER_URI}
+    jwk-set-uri: ""
+    audiences: ${SECURITY_JWT_AUDIENCES}
+
+server:
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
