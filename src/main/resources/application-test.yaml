@@ -1,0 +1,7 @@
+security:
+  cors:
+    allowed-origins: []
+  jwt:
+    issuer-uri: ""
+    jwk-set-uri: ${SECURITY_JWT_JWK_SET_URI:http://localhost:9999/realms/aspen/protocol/openid-connect/certs}
+    audiences: []
