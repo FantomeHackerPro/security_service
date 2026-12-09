@@ -24,7 +24,9 @@ security:
   jwt:
     issuer-uri: ${SECURITY_JWT_ISSUER_URI:}
     jwk-set-uri: ${SECURITY_JWT_JWK_SET_URI:}
-    audiences: []
+    audiences: ${SECURITY_JWT_AUDIENCES:}
+    # PO-6 [À VALIDER] : tolerance d'horloge pour exp/nbf.
+    clock-skew: ${SECURITY_JWT_CLOCK_SKEW:PT30S}
   decision:
     # OPEN-SEC-07 : le client appelant est derive du JWT (claim `azp`, repli `client_id`).
     # OPEN-SEC-03 : statut du compte transmis par claim ; confirme via Identity pour les actions sensibles.
@@ -52,5 +54,8 @@ management:
         enabled: true
 
 logging:
-  pattern:
-    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"
+  # Logs structures JSON (guide §9) : le MDC (correlationId) est inclus automatiquement.
+  # KCB-013 : ne jamais journaliser de secret ni de token — convention verifiee par JwtLoggingTest.
+  structured:
+    format:
+      console: ${LOGGING_STRUCTURED_FORMAT:logstash}

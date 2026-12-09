@@ -40,6 +40,34 @@ En-tetes :
 | `Content-Type` | oui | `application/json` |
 | `X-Correlation-Id` | recommande | Traçabilite bout en bout (`R12`) ; genere cote serveur si absent |
 
+### 2.1 Contrat JWT et mapping des claims (KCB-001 a KCB-004, KCB-011, KCB-012)
+
+Le Security Service est un **Resource Server OAuth2** : il valide **localement** chaque JWT emis
+par le realm Keycloak `aspen` (signature JWKS avec cache et rotation, `iss` exact, `aud`, `exp`/`nbf`
+avec tolerance d'horloge). Token absent, malforme, expire, de mauvaise audience ou de mauvais
+emetteur → **401** JSON uniforme ; jamais de détail interne. Un token etranger au realm (ex.
+Google) est rejete par l'emetteur strict (KCB-011).
+
+Mapping commun des claims (KCB-004, PO-2 — implementé par `JwtClaimMapping`) :
+
+| Claim JWT | Usage ASPEN | Source du nom |
+|---|---|---|
+| `sub` | Identifiant ASPEN de reference de l'acteur (`actorId`) | standard OIDC |
+| `azp` (repli `client_id`) | Service appelant (client technique) | `security.decision.client-service-claim` (defaut `azp`) |
+| `account_status` | Statut du compte ASPEN (`ACTIVE`/`INACTIVE`…) | `security.decision.account-status-claim` (defaut `account_status`) |
+| `email` | Coordonnees du compte | standard OIDC |
+| `preferred_username` | Nom d'utilisateur realm | standard OIDC |
+| `realm_access.roles` | Roles **techniques** realm Keycloak — jamais des permissions metier ASPEN | convention Keycloak |
+
+Configuration (toutes externalisees, obligatoires au demarrage — *fail fast*) :
+
+| Variable | Defaut | Role |
+|---|---|---|
+| `SECURITY_JWT_ISSUER_URI` | — (requis) | Emetteur exact attendu (`iss`), ex. `https://keycloak:8443/realms/aspen` |
+| `SECURITY_JWT_JWK_SET_URI` | optionnel | URI JWKS directe ; a defaut, decouverte via `issuer-uri` |
+| `SECURITY_JWT_AUDIENCES` | `security-service` | Audience(s) acceptee(s) (`aud`) — PO-1 `[A VALIDER]` |
+| `SECURITY_JWT_CLOCK_SKEW` | `PT30S` |Tolerance `exp`/`nbf` — PO-6 `[A VALIDER]` |
+
 ## 3. Contrat de decision
 
 ### Requete — `POST /api/v1/authorization/decisions`
