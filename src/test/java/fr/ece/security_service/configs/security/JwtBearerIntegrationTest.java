@@ -112,6 +112,19 @@ class JwtBearerIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
+  void realmRoleGrantsAuthority() throws Exception {
+    // INTEGRATION_KEYCLOAK.md §4.3 : realm_access.roles -> authorities Spring.
+    var claims =
+        TestTokens.defaultClaims()
+            .claim("realm_access", java.util.Map.of("roles", java.util.List.of("test.read")))
+            .build();
+    String token = "Bearer " + TestTokens.signToken(KEY_PAIR, claims);
+    mockMvc
+        .perform(get("/test/protected").header("Authorization", token))
+        .andExpect(status().isOk());
+  }
+
+  @Test
   void malformedTokenReturns401() throws Exception {
     mockMvc
         .perform(get("/test/protected").header("Authorization", "Bearer pas-un-jwt"))

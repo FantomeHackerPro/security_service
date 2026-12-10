@@ -15,6 +15,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtDecoders;
 import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.util.StringUtils;
 
 /**
@@ -59,6 +60,18 @@ public class JwtConfig {
 
     decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(validators));
     return decoder;
+  }
+
+  /**
+   * Convertisseur JWT → authentication : conserve les autorités standard ({@code scope}/{@code
+   * scp}) et ajoute les rôles realm Keycloak ({@code realm_access.roles}) comme autorités, pour les
+   * {@code @PreAuthorize} des endpoints (INTEGRATION_KEYCLOAK.md §4.3).
+   */
+  @Bean
+  JwtAuthenticationConverter jwtAuthenticationConverter() {
+    JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+    converter.setJwtGrantedAuthoritiesConverter(new KeycloakJwtGrantedAuthoritiesConverter());
+    return converter;
   }
 
   private static OAuth2TokenValidator<Jwt> issuerValidator(String issuerUri) {
