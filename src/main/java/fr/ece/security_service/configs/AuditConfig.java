@@ -6,13 +6,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Configuration transverse du module audit : horloge applicative (UTC) et politique de retention.
+ * Configuration transverse du module audit: horloge applicative (UTC) et politique de retention.
  */
 @Configuration
 @EnableConfigurationProperties(AuditRetentionProperties.class)
 public class AuditConfig {
 
-  /** Horloge applicative en UTC (R24) ; injectable pour rendre les horodatages testables. */
+  /** Horloge applicative en UTC; injectable pour rendre les horodatages testables. */
   @Bean
   public Clock applicationClock() {
     return Clock.systemUTC();

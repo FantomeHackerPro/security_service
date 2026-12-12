@@ -17,7 +17,7 @@ security:
   jwt:
     issuer-uri: ${SECURITY_JWT_ISSUER_URI:http://localhost:8080/realms/aspen}
     jwk-set-uri: ${SECURITY_JWT_JWK_SET_URI:}
-    # PO-1 [À VALIDER] : audience dediee, alignee sur OPEN-SEC-07.
+    # Audience dédiée du service (à valider côté realm Keycloak).
     audiences:
       - ${SECURITY_JWT_AUDIENCES:security-service}
 

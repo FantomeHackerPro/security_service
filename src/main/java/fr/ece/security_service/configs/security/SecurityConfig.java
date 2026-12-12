@@ -19,8 +19,8 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Configuration de securite du service : API stateless, CSRF desactive, Resource Server OAuth2 JWT,
- * routes publiques listees explicitement et tout le reste authentifie (R34, R36).
+ * Configuration de securite du service: API stateless, CSRF desactive, Resource Server OAuth2 JWT,
+ * routes publiques listees explicitement et tout le reste authentifie.
  */
 @Configuration
 @EnableWebSecurity

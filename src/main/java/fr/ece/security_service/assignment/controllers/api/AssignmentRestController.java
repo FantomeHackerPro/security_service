@@ -30,10 +30,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Gestion des affectations de roles (SEC-F-004, SEC-F-005, SEC-F-013). Controleur fin : delegue au
- * service, ne manipule que des DTO (R4). Lecture reservee a {@code security.assignment.read},
- * ecriture a {@code security.assignment.manage} (R31). L'acteur auteur est derive du JWT valide,
- * jamais du corps (R18).
+ * Gestion des affectations de roles. Controleur fin: delegue au service, ne manipule que des DTO.
+ * Lecture reservee a {@code security.assignment.read}, ecriture a {@code
+ * security.assignment.manage}. L'acteur auteur est derive du JWT valide, jamais du corps.
  */
 @RestController
 @RequestMapping("/api/v1/assignments")

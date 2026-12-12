@@ -35,7 +35,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import tools.jackson.databind.ObjectMapper;
 
-/** Tests unitaires du service d'audit (SEC-F-014, SEC-F-015). */
+/** Tests unitaires du service d'audit. */
 @ExtendWith(MockitoExtension.class)
 class AuditServiceProviderTest {
 

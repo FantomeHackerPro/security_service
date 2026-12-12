@@ -21,9 +21,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Test de bout en bout du Resource Server : de vrais JWT signes RS256 traversent la chaine de
- * filtres Spring Security contre un JWKS WireMock (KCB-001/002/003/011/012). Un token valide est
- * authentifie (403 metier ensuite) ; tout token non verifiable est rejete en 401 JSON.
+ * Test de bout en bout du Resource Server: de vrais JWT signes RS256 traversent la chaine de
+ * filtres Spring Security contre un JWKS WireMock. Un token valide est authentifie (403 metier
+ * ensuite); tout token non verifiable est rejete en 401 JSON.
  */
 @AutoConfigureMockMvc
 class JwtBearerIntegrationTest extends AbstractIntegrationTest {
@@ -56,7 +56,7 @@ class JwtBearerIntegrationTest extends AbstractIntegrationTest {
 
   @Test
   void validJwtIsAuthenticated() throws Exception {
-    // Token valide : authentification OK, puis 403 metier (autorite test.read absente).
+    // Token valide: authentification OK, puis 403 metier (autorite test.read absente).
     mockMvc
         .perform(get("/test/protected").header("Authorization", bearer()))
         .andExpect(status().isForbidden())
@@ -99,7 +99,7 @@ class JwtBearerIntegrationTest extends AbstractIntegrationTest {
 
   @Test
   void googleIssuerTokenReturns401() throws Exception {
-    // KCB-011 : un JWT etranger au realm aspen (ex. Google) est rejete.
+    // un JWT etranger au realm aspen (ex. Google) est rejete.
     var claims =
         TestTokens.defaultClaims()
             .issuer("https://accounts.google.com")
@@ -112,8 +112,8 @@ class JwtBearerIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void realmRoleGrantsAuthority() throws Exception {
-    // INTEGRATION_KEYCLOAK.md §4.3 : realm_access.roles -> authorities Spring.
+  void realmRolesDoNotGrantAuthorities() throws Exception {
+    // Les roles du realm Keycloak ne sont pas convertis en autorites: le endpoint reste refuse.
     var claims =
         TestTokens.defaultClaims()
             .claim("realm_access", java.util.Map.of("roles", java.util.List.of("test.read")))
@@ -121,7 +121,7 @@ class JwtBearerIntegrationTest extends AbstractIntegrationTest {
     String token = "Bearer " + TestTokens.signToken(KEY_PAIR, claims);
     mockMvc
         .perform(get("/test/protected").header("Authorization", token))
-        .andExpect(status().isOk());
+        .andExpect(status().isForbidden());
   }
 
   @Test

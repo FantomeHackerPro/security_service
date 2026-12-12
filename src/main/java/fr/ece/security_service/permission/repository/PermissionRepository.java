@@ -10,21 +10,18 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-/**
- * Acces aux permissions (SEC-F-002). Filtrage borne cote serveur (R9) ; aucune requete N+1 (R28).
- */
+/** Acces aux permissions. Filtrage borne cote serveur; aucune requete N+1. */
 public interface PermissionRepository extends JpaRepository<Permission, UUID> {
 
   /**
-   * Verifie l'unicite fonctionnelle du code avant creation (courtoisie : filet = contrainte
-   * UNIQUE).
+   * Verifie l'unicite fonctionnelle du code avant creation (courtoisie: filet = contrainte UNIQUE).
    */
   boolean existsByCode(String code);
 
-  /** Resout une permission par son code fonctionnel stable (R5, SEC-F-003). */
+  /** Resout une permission par son code fonctionnel stable. */
   Optional<Permission> findByCode(String code);
 
-  /** Recherche paginee avec filtres optionnels sur le domaine et l'etat (R9). */
+  /** Recherche paginee avec filtres optionnels sur le domaine et l'etat. */
   @Query(
       """
       select p from Permission p

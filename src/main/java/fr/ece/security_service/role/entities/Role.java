@@ -15,11 +15,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Role ASPEN (SEC-F-001, PRD §14). Les roles sont des donnees, pas un enum faisant autorite
- * (DEC-ARB-02). Le code est l'identifiant fonctionnel stable et unique. La portee eventuelle du
- * role (PRD §14) est volontairement differee a l'arbitrage du modele de portees (OPEN-SEC-05),
- * decision S3 : aucune colonne de portee a ce stade. Aucune suppression physique (R21) : etat
- * {@link RoleState}.
+ * Role ASPEN. Les roles sont des donnees, pas un enum faisant autorite. Le code est l'identifiant
+ * fonctionnel stable et unique. La portee eventuelle du role est volontairement differee : aucune
+ * colonne de portee a ce stade. Aucune suppression physique : etat {@link RoleState}.
  */
 @Entity
 @Table(name = "security_role")

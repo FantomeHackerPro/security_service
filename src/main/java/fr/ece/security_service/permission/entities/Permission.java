@@ -15,10 +15,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Catalogue des permissions atomiques (SEC-F-002, PRD §10/§14). Les permissions sont des donnees,
- * pas un enum faisant autorite (DEC-ARB-02). Le code est l'identifiant fonctionnel stable et unique
- * ; le caractere Owner-only est une donnee (OPEN-SEC-02). Aucune suppression physique (R21) : etat
- * {@link PermissionState}.
+ * Catalogue des permissions atomiques. Les permissions sont des donnees, pas un enum faisant
+ * autorite. Le code est l'identifiant fonctionnel stable et unique ; le caractere Owner-only est
+ * une donnee. Aucune suppression physique : etat {@link PermissionState}.
  */
 @Entity
 @Table(name = "security_permission")

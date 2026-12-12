@@ -19,7 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import tools.jackson.databind.ObjectMapper;
 
-/** Tests unitaires du moteur d'evaluation des politiques (DEC-S8-02/03/04). */
+/** Tests unitaires du moteur d'evaluation des politiques. */
 @ExtendWith(MockitoExtension.class)
 class PolicyEvaluationServiceProviderTest {
 

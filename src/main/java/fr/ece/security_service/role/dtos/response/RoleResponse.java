@@ -4,7 +4,7 @@ import fr.ece.security_service.role.entities.RoleState;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Representation d'un role exposee par l'API (SEC-F-001). */
+/** Representation d'un role exposee par l'API. */
 public record RoleResponse(
     UUID id,
     String code,

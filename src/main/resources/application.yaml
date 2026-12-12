@@ -24,17 +24,18 @@ security:
   jwt:
     issuer-uri: ${SECURITY_JWT_ISSUER_URI:}
     jwk-set-uri: ${SECURITY_JWT_JWK_SET_URI:}
+    # Audience dédiée du service (à valider côté realm Keycloak).
     audiences: ${SECURITY_JWT_AUDIENCES:}
-    # PO-6 [À VALIDER] : tolerance d'horloge pour exp/nbf.
+    # Tolérance d'horloge pour exp/nbf.
     clock-skew: ${SECURITY_JWT_CLOCK_SKEW:PT30S}
   decision:
-    # OPEN-SEC-07 : le client appelant est derive du JWT (claim `azp`, repli `client_id`).
-    # OPEN-SEC-03 : statut du compte transmis par claim ; confirme via Identity pour les actions sensibles.
+    # Le client appelant est dérivé du JWT (claim `azp`, repli `client_id`).
+    # Statut du compte transmis par claim; confirmé via Identity pour les actions sensibles.
     client-service-claim: ${SECURITY_DECISION_CLIENT_SERVICE_CLAIM:azp}
     account-status-claim: ${SECURITY_DECISION_ACCOUNT_STATUS_CLAIM:account_status}
   audit:
     retention:
-      # OPEN-SEC-08 (option 2) : duree provisoire par type, parametrable par profil.
+      # Durée de conservation par type de journal, paramétrable par profil.
       change-audit-days: ${SECURITY_AUDIT_CHANGE_RETENTION_DAYS:1095}
       decision-audit-days: ${SECURITY_AUDIT_DECISION_RETENTION_DAYS:365}
 
@@ -54,8 +55,8 @@ management:
         enabled: true
 
 logging:
-  # Logs structures JSON (guide §9) : le MDC (correlationId) est inclus automatiquement.
-  # KCB-013 : ne jamais journaliser de secret ni de token — convention verifiee par JwtLoggingTest.
+  # Logs structurés JSON: le MDC (correlationId) est inclus automatiquement.
+  # Ne jamais journaliser de secret ni de token (vérifié par JwtLoggingTest).
   structured:
     format:
       console: ${LOGGING_STRUCTURED_FORMAT:logstash}

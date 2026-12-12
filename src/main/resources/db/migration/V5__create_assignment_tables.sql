@@ -1,8 +1,8 @@
--- S4 (assignment) : affectation d'un role a un acteur dans une portee (SEC-F-004, SEC-F-005, PRD §14).
--- Prefixe de table `security_` confirme (C9). Aucune suppression physique (R21) : etat ACTIVE/INACTIVE.
--- Portee unique par affectation (OPEN-SEC-05, option 1) : scope_id nul pour PLATFORM, obligatoire sinon.
+-- Affectation d'un role a un acteur dans une portee.
+-- Prefixe de table `security_`. Aucune suppression physique: etat ACTIVE/INACTIVE.
+-- Portee unique par affectation: scope_id nul pour PLATFORM, obligatoire sinon.
 -- L'acteur et la portee sont des references logiques externes (aucune FK vers identity_db/project_db).
--- Une migration par evolution, jamais reecrite (R22).
+-- Une migration par evolution, jamais reecrite.
 
 CREATE TABLE security_subject_role_assignment (
   id          UUID         NOT NULL,
@@ -30,7 +30,7 @@ CREATE TABLE security_subject_role_assignment (
         OR (scope_type <> 'PLATFORM' AND scope_id IS NOT NULL))
 );
 
--- Idempotence (R14) : unicite (acteur, role, portee). Index fonctionnel car `scope_id` est
+-- Idempotence: unicite (acteur, role, portee). Index fonctionnel car `scope_id` est
 -- nullable pour PLATFORM (une contrainte UNIQUE classique traiterait deux NULL comme distincts).
 CREATE UNIQUE INDEX uq_security_subject_role_assignment
   ON security_subject_role_assignment (subject_id, role_id, scope_type, COALESCE(scope_id, ''));

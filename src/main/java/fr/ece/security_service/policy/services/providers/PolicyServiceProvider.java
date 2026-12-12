@@ -32,12 +32,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Implementation de l'administration des politiques (SEC-F-020, SEC-F-019). Transactions courtes
- * (R7) ; lecture bornee (R9) ; aucune suppression physique (R21) ; chaque mutation est journalisee
- * via l'interface {@code AuditService} (R5). La {@code definition} est validee a l'ecriture (400 si
- * non vide et invalide, DEC-S8-01) ; son interpretation appartient au moteur d'evaluation ({@code
- * PolicyEvaluationServiceProvider}). Une politique porte une portee unique (OPEN-SEC-05) : {@code
- * scopeId} nul pour {@code PLATFORM}, obligatoire sinon (R16).
+ * Implementation de l'administration des politiques. Transactions courtes ; lecture bornee ; aucune
+ * suppression physique ; chaque mutation est journalisee via l'interface {@code AuditService}. La
+ * {@code definition} est validee a l'ecriture (400 si non vide et invalide ; son interpretation
+ * appartient au moteur d'evaluation ({@code PolicyEvaluationServiceProvider}). Une politique porte
+ * une portee unique : {@code scopeId} nul pour {@code PLATFORM}, obligatoire sinon.
  */
 @Service
 public class PolicyServiceProvider implements PolicyService {
@@ -163,8 +162,8 @@ public class PolicyServiceProvider implements PolicyService {
   }
 
   /**
-   * Coherence de portee (OPEN-SEC-05, R16) : {@code PLATFORM} n'accepte pas de {@code scopeId} ;
-   * {@code ORGANIZATION}/{@code PROJECT} l'exigent. Toute incoherence -> 400, jamais stockee.
+   * Coherence de portee: {@code PLATFORM} n'accepte pas de {@code scopeId}; {@code
+   * ORGANIZATION}/{@code PROJECT} l'exigent. Toute incoherence -> 400, jamais stockee.
    */
   private String normalizeScopeId(ScopeType scopeType, String scopeId) {
     if (scopeType == ScopeType.PLATFORM) {

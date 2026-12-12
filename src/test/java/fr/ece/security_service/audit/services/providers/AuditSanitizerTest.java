@@ -7,9 +7,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 
-/**
- * Verifie l'expurgation des etats d'audit (R33, SEC-F-015) : aucun secret ne doit etre journalise.
- */
+/** Verifie l'expurgation des etats d'audit: aucun secret ne doit etre journalise. */
 class AuditSanitizerTest {
 
   private final AuditSanitizer sanitizer = new AuditSanitizer(new ObjectMapper());

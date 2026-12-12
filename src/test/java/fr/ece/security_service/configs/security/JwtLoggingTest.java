@@ -14,8 +14,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * KCB-013 : aucun secret ni token complet ne doit apparaitre dans les logs. On envoie un Bearer
- * token reconnaissable et on verifie que sa valeur n'est pas capturee dans la sortie des logs.
+ * Aucun secret ni token complet ne doit apparaitre dans les logs. On envoie un Bearer token
+ * reconnaissable et on verifie que sa valeur n'est pas capturee dans la sortie des logs.
  */
 @AutoConfigureMockMvc
 @ExtendWith(OutputCaptureExtension.class)

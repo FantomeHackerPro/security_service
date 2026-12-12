@@ -38,7 +38,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
-/** Tests unitaires du catalogue de permissions (SEC-F-002, SEC-F-019, R9, R21). */
+/** Tests unitaires du catalogue de permissions. */
 @ExtendWith(MockitoExtension.class)
 class PermissionServiceProviderTest {
 

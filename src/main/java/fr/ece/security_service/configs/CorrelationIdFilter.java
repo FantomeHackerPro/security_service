@@ -14,8 +14,8 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Propage un identifiant de correlation sur chaque requete : repris de l'en-tete entrant ou genere,
- * expose en reponse et place dans le MDC pour les logs structures (R12, R38).
+ * Propage un identifiant de correlation sur chaque requete: repris de l'en-tete entrant ou genere,
+ * expose en reponse et place dans le MDC pour les logs structures.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)

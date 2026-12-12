@@ -1,7 +1,7 @@
--- S2 (permission) : catalogue versionne des permissions atomiques (SEC-F-002, PRD §10/§14).
--- Prefixe de table `security_` confirme (C9). Aucune suppression physique (R21) : etat ACTIVE/INACTIVE.
--- `owner_only` : marquage en base du caractere Owner-only (OPEN-SEC-02, DEC-ARB-02).
--- Une migration par evolution, jamais reecrite (R22).
+-- Catalogue versionne des permissions atomiques.
+-- Prefixe de table `security_`. Aucune suppression physique: etat ACTIVE/INACTIVE.
+-- `owner_only`: marquage en base du caractere Owner-only.
+-- Une migration par evolution, jamais reecrite.
 
 CREATE TABLE security_permission (
   id          UUID         NOT NULL,

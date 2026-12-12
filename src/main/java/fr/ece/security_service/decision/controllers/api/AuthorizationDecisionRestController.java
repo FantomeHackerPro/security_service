@@ -17,11 +17,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * API de decision d'autorisation (SEC-F-006, PRD §9.3) : {@code POST
- * /api/v1/authorization/decisions}. Controleur fin : delegue au service, ne manipule que des DTO
- * (R4). Endpoint reserve aux clients techniques authentifies (identite de service distincte de
- * l'acteur, R30/R31) : l'identite du service appelant et le statut du compte sont derives du JWT
- * valide, jamais du corps (R18, `OPEN-SEC-07`).
+ * API de decision d'autorisation: {@code POST /api/v1/authorization/decisions}. Controleur fin :
+ * delegue au service, ne manipule que des DTO. Endpoint reserve aux clients techniques authentifies
+ * (identite de service distincte de l'acteur : l'identite du service appelant et le statut du
+ * compte sont derives du JWT valide, jamais du corps.
  */
 @RestController
 @RequestMapping("/api/v1/authorization")

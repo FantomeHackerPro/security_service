@@ -7,7 +7,7 @@ import fr.ece.security_service.configs.InvalidRequestException;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 
-/** Tests unitaires du parseur/validateur de definition de politique (DEC-S8-01). */
+/** Tests unitaires du parseur/validateur de definition de politique. */
 class PolicyDefinitionParserTest {
 
   private final PolicyDefinitionParser parser = new PolicyDefinitionParser(new ObjectMapper());

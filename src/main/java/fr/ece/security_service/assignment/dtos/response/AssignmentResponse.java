@@ -5,7 +5,7 @@ import fr.ece.security_service.enums.ScopeType;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Representation d'une affectation de role exposee par l'API (SEC-F-004). */
+/** Representation d'une affectation de role exposee par l'API. */
 public record AssignmentResponse(
     UUID id,
     String subjectId,

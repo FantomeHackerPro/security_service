@@ -12,21 +12,18 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-/**
- * Acces aux politiques (SEC-F-020). Filtrage borne cote serveur (R9) ; aucune requete N+1 (R28).
- */
+/** Acces aux politiques. Filtrage borne cote serveur; aucune requete N+1. */
 public interface AuthorizationPolicyRepository extends JpaRepository<AuthorizationPolicy, UUID> {
 
   /**
-   * Verifie l'unicite fonctionnelle du code avant creation (courtoisie : filet = contrainte
-   * UNIQUE).
+   * Verifie l'unicite fonctionnelle du code avant creation (courtoisie: filet = contrainte UNIQUE).
    */
   boolean existsByCode(String code);
 
-  /** Resout une politique par son code fonctionnel stable (SEC-F-020). */
+  /** Resout une politique par son code fonctionnel stable. */
   Optional<AuthorizationPolicy> findByCode(String code);
 
-  /** Recherche paginee avec filtre optionnel sur l'etat (R9). */
+  /** Recherche paginee avec filtre optionnel sur l'etat. */
   @Query(
       """
       select p from AuthorizationPolicy p
@@ -35,8 +32,8 @@ public interface AuthorizationPolicyRepository extends JpaRepository<Authorizati
   Page<AuthorizationPolicy> search(@Param("state") PolicyState state, Pageable pageable);
 
   /**
-   * Politiques applicables a une cible (DEC-S8-03) : etat donne, et portee {@code PLATFORM} ou
-   * identique a la portee demandee. Le tri deterministe d'application est applique par le moteur.
+   * Politiques applicables a une cible: etat donne, et portee {@code PLATFORM} ou identique a la
+   * portee demandee. Le tri deterministe d'application est applique par le moteur.
    */
   @Query(
       """

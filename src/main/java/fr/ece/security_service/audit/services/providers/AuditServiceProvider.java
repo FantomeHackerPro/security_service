@@ -27,8 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 /**
- * Implementation du service d'audit (SEC-F-014, SEC-F-015). Transactions courtes, sans appel reseau
- * (R7) ; ecriture append-only ; consultation bornee (R9).
+ * Implementation du service d'audit. Transactions courtes, sans appel reseau ; ecriture append-only
+ * ; consultation bornee.
  */
 @Service
 public class AuditServiceProvider implements AuditService {

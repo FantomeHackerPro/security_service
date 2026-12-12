@@ -31,18 +31,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 /**
- * Implementation du module de decision (SEC-F-006, SEC-F-007, SEC-F-008, SEC-F-017, SEC-F-021,
- * SEC-F-022). Deterministe et fail-closed : toute incertitude (portee incoherente, action inconnue,
- * compte non confirmable, dependance indisponible) produit {@code DENY}, jamais {@code ALLOW}.
- * Aucune transaction ne couvre l'appel reseau au controle du statut (R7) ; chaque decision est
- * journalisee (SEC-F-015, R33). Les droits effectifs sont resolus via {@code AssignmentService} et
- * les actions via {@code PermissionService} (R5). Les decisions sont instrumentees (SEC-NF-002/006,
- * R40, `DEC-S7-01`) : latence, issue (ALLOW/DENY) et erreurs techniques.
+ * Implementation du module de decision. Deterministe et fail-closed : toute incertitude (portee
+ * incoherente, action inconnue, compte non confirmable, dependance indisponible) produit {@code
+ * DENY}, jamais {@code ALLOW}. Aucune transaction ne couvre l'appel reseau au controle du statut ;
+ * chaque decision est journalisee. Les droits effectifs sont resolus via {@code AssignmentService}
+ * et les actions via {@code PermissionService}. Les decisions sont instrumentees (latence, issue
+ * ALLOW/DENY et erreurs techniques).
  */
 @Service
 public class AuthorizationDecisionServiceProvider implements AuthorizationDecisionService {
 
-  /** Valeurs de claim considerees comme « compte actif » ; toute autre valeur non vide refuse. */
+  /** Valeurs de claim considerees comme « compte actif »; toute autre valeur non vide refuse. */
   private static final Set<String> ACTIVE_CLAIM_VALUES = Set.of("ACTIVE", "ENABLED", "TRUE");
 
   private static final String METRIC_DECISIONS = "security.decisions";
@@ -163,7 +162,7 @@ public class AuthorizationDecisionServiceProvider implements AuthorizationDecisi
     boolean rbacAllowed =
         rights.permissionCodes() != null && rights.permissionCodes().contains(request.action());
 
-    // Politiques : restriction seule / deny-overrides (DEC-S8-02). Le RBAC reste la condition
+    // Politiques : restriction seule (deny-overrides). Le RBAC reste la condition
     // necessaire ; une politique correspondante ne peut que refuser un droit deja accorde.
     PolicyEvaluationResponse policy =
         policyEvaluationService.evaluate(request.action(), scopeType, scopeId, request.context());

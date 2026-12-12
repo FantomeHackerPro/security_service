@@ -19,12 +19,12 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.util.StringUtils;
 
 /**
- * Decodeur JWT du Resource Server (R29, KCB-001/002/003/011/012). La signature est verifiee via le
- * jeu de cles JWKS (mis en cache par le client JOSE sous-jacent, renouvele par rotation de cles) ;
- * les validations locales couvrent l'horodatage ({@code exp}/{@code nbf} avec tolerance d'horloge
- * configurable), l'emetteur ({@code iss} exact, obligatoire) et les audiences ({@code aud}
- * obligatoire, tolere en chaine simple ou liste). Aucun algorithme non signe n'est accepte et un
- * token etranger au realm (ex. Google) est rejete par l'emetteur strict (KCB-011).
+ * Decodeur JWT du Resource Server. La signature est verifiee via le jeu de cles JWKS (mis en cache
+ * par le client JOSE sous-jacent, renouvele par rotation de cles); les validations locales couvrent
+ * l'horodatage ({@code exp}/{@code nbf} avec tolerance d'horloge configurable), l'emetteur ({@code
+ * iss} exact, obligatoire) et les audiences ({@code aud} obligatoire, tolere en chaine simple ou
+ * liste). Aucun algorithme non signe n'est accepte et un token etranger au realm (ex. Google) est
+ * rejete par l'emetteur strict.
  */
 @Configuration
 @EnableConfigurationProperties(JwtProperties.class)
@@ -37,13 +37,13 @@ public class JwtConfig {
 
     if (!StringUtils.hasText(issuerUri)) {
       throw new IllegalStateException(
-          "Configuration JWT incomplete : security.jwt.issuer-uri est obligatoire (KCB-003)");
+          "Configuration JWT incomplete : security.jwt.issuer-uri est obligatoire");
     }
     List<String> expectedAudiences =
         properties.audiences().stream().filter(StringUtils::hasText).toList();
     if (expectedAudiences.isEmpty()) {
       throw new IllegalStateException(
-          "Configuration JWT incomplete : security.jwt.audiences ne peut pas etre vide (KCB-003)");
+          "Configuration JWT incomplete : security.jwt.audiences ne peut pas etre vide");
     }
 
     NimbusJwtDecoder decoder;
@@ -63,15 +63,12 @@ public class JwtConfig {
   }
 
   /**
-   * Convertisseur JWT → authentication : conserve les autorités standard ({@code scope}/{@code
-   * scp}) et ajoute les rôles realm Keycloak ({@code realm_access.roles}) comme autorités, pour les
-   * {@code @PreAuthorize} des endpoints (INTEGRATION_KEYCLOAK.md §4.3).
+   * Convertisseur JWT vers l'authentification: autorites standard uniquement ({@code scope}/{@code
+   * scp} → {@code SCOPE_*}). Les roles du realm Keycloak ne sont pas convertis en autorites.
    */
   @Bean
   JwtAuthenticationConverter jwtAuthenticationConverter() {
-    JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-    converter.setJwtGrantedAuthoritiesConverter(new KeycloakJwtGrantedAuthoritiesConverter());
-    return converter;
+    return new JwtAuthenticationConverter();
   }
 
   private static OAuth2TokenValidator<Jwt> issuerValidator(String issuerUri) {
@@ -82,7 +79,7 @@ public class JwtConfig {
                 new OAuth2Error("invalid_token", "Emetteur JWT invalide", null));
   }
 
-  /** Tolere {@code aud} en chaine simple ou en liste (KCB-003). */
+  /** Tolere {@code aud} en chaine simple ou en liste. */
   private static OAuth2TokenValidator<Jwt> audienceValidator(List<String> expectedAudiences) {
     return jwt -> {
       Object claim = jwt.getClaim(JwtClaimNames.AUD);

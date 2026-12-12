@@ -38,11 +38,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Implementation de la gestion des roles (SEC-F-001, SEC-F-003). Transactions courtes (R7) ;
- * lecture bornee (R9) ; aucune suppression physique (R21) ; chaque mutation est journalisee via
- * l'interface {@code AuditService} (R5, SEC-F-019) ; les permissions sont resolues via l'interface
- * {@code PermissionService} (R5). Le controle des privileges de l'acteur (SEC-F-003) est differe a
- * S4/S5.
+ * Implementation de la gestion des roles. Transactions courtes; lecture bornee; aucune suppression
+ * physique; chaque mutation est journalisee via l'interface {@code AuditService}; les permissions
+ * sont resolues via l'interface {@code PermissionService}. Le controle des privileges de l'acteur
+ * est differe a l'assignation des roles.
  */
 @Service
 public class RoleServiceProvider implements RoleService {
@@ -208,7 +207,7 @@ public class RoleServiceProvider implements RoleService {
             .findByRoleIdAndPermissionId(role.getId(), permission.id())
             .isPresent();
     if (alreadyLinked) {
-      // Idempotence (R14) : aucun doublon, aucun nouvel audit.
+      // Idempotence: aucun doublon, aucun nouvel audit.
       return new RolePermissionsResponse(role.getId(), currentCodes(role.getId()));
     }
     rolePermissionRepository.save(
@@ -239,7 +238,7 @@ public class RoleServiceProvider implements RoleService {
             .findByRoleIdAndPermissionId(role.getId(), permission.id())
             .orElse(null);
     if (link == null) {
-      // Idempotence (R14) : rien a revoquer, aucun nouvel audit.
+      // Idempotence: rien a revoquer, aucun nouvel audit.
       return new RolePermissionsResponse(role.getId(), currentCodes(role.getId()));
     }
     rolePermissionRepository.delete(link);

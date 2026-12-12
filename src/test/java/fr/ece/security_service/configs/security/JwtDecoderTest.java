@@ -24,8 +24,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 
 /**
- * Tests du decodeur JWT contre un JWKS mocke (WireMock) : signature, issuer, audience, expiration,
- * rotation de cles, indisponibilite JWKS et rejet d'un token etranger (type Google) — KCB-001/002/
+ * Tests du decodeur JWT contre un JWKS mocke (WireMock): signature, issuer, audience, expiration,
+ * rotation de cles, indisponibilite JWKS et rejet d'un token etranger (type Google) — /
  * 003/011/012.
  */
 class JwtDecoderTest {
@@ -121,7 +121,7 @@ class JwtDecoderTest {
 
   @Test
   void rejectsForeignIssuerTokenLikeGoogle() throws Exception {
-    // KCB-011 : un token Google (issuer et audience etrangers au realm aspen) est rejete.
+    // un token Google (issuer et audience etrangers au realm aspen) est rejete.
     JWTClaimsSet claims =
         TestTokens.defaultClaims()
             .issuer("https://accounts.google.com")
@@ -133,7 +133,7 @@ class JwtDecoderTest {
 
   @Test
   void acceptsTokenSignedByRotatedKey() throws Exception {
-    // JWKS publie deux cles (rotation) : un token signe par la nouvelle cle est accepte.
+    // JWKS publie deux cles (rotation): un token signe par la nouvelle cle est accepte.
     KeyPair previous = TestTokens.generateKeyPair();
     KeyPair rotated = TestTokens.generateKeyPair();
     serveJwks(List.of(previous, rotated));
@@ -143,7 +143,7 @@ class JwtDecoderTest {
 
   @Test
   void cachesJwksAcrossDecodes() throws Exception {
-    // KCB-002/PRD §5 : les cles sont mises en cache, pas rechargees a chaque requete.
+    // /: les cles sont mises en cache, pas rechargees a chaque requete.
     JwtDecoder decoder = decoder();
     decoder.decode(validToken());
     decoder.decode(validToken());
@@ -153,7 +153,7 @@ class JwtDecoderTest {
 
   @Test
   void rejectsTokenWhenJwksUnavailable() {
-    // KCB-012 : JWKS injoignable -> rejet sur (fail closed), jamais d'acceptation par defaut.
+    // JWKS injoignable : rejet (fail closed), jamais d'acceptation par defaut.
     JwtProperties properties =
         new JwtProperties(
             TestTokens.ISSUER,

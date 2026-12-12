@@ -38,13 +38,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Implementation de la gestion des affectations (SEC-F-004, SEC-F-005, SEC-F-013, SEC-F-016,
- * SEC-F-018). Transactions courtes (R7) ; lecture bornee (R9) ; aucune suppression physique (R21) ;
- * chaque mutation est journalisee via l'interface {@code AuditService} (R5, SEC-F-014). Le role et
- * ses permissions sont resolus via l'interface {@code RoleService} (R5). Anti-escalade (SEC-F-016)
- * et protection Owner (SEC-F-010) : un acteur ne peut affecter/retirer une affectation que si
- * toutes les permissions du role sont incluses dans ses droits effectifs a la portee visee
- * (decision S4).
+ * Implementation de la gestion des affectations. Transactions courtes ; lecture bornee ; aucune
+ * suppression physique ; chaque mutation est journalisee via l'interface {@code AuditService}. Le
+ * role et ses permissions sont resolus via l'interface {@code RoleService}. Anti-escalade et
+ * protection Owner : un acteur ne peut affecter/retirer une affectation que si toutes les
+ * permissions du role sont incluses dans ses droits effectifs a la portee visee.
  */
 @Service
 public class AssignmentServiceProvider implements AssignmentService {
@@ -84,7 +82,7 @@ public class AssignmentServiceProvider implements AssignmentService {
             .findExisting(request.subjectId(), role.id(), request.scopeType(), scopeId)
             .orElse(null);
     if (existing != null && existing.getState() == AssignmentState.ACTIVE) {
-      // Idempotence (R14, SEC-F-018) : aucun doublon, aucun nouvel audit.
+      // Idempotence: aucun doublon, aucun nouvel audit.
       return mapper.toResponse(existing, role.code());
     }
     Instant now = clock.instant();
@@ -201,7 +199,7 @@ public class AssignmentServiceProvider implements AssignmentService {
     Set<String> held = heldPermissionCodes(actorId, scopeType, scopeId);
     List<String> required = roleService.findPermissions(role.id()).permissionCodes();
     if (!held.containsAll(required)) {
-      // Anti-escalade (SEC-F-016) et protection Owner (SEC-F-010) : refus d'un droit non detenu.
+      // Anti-escalade et protection Owner: refus d'un droit non detenu.
       throw new AccessDeniedException(
           "L'acteur ne detient pas toutes les permissions du role " + role.code());
     }
@@ -277,8 +275,8 @@ public class AssignmentServiceProvider implements AssignmentService {
   }
 
   /**
-   * Coherence de la portee (OPEN-SEC-05, R16) : {@code scopeId} nul pour {@code PLATFORM},
-   * obligatoire sinon. Renvoie l'identifiant normalise.
+   * Coherence de la portee: {@code scopeId} nul pour {@code PLATFORM}, obligatoire sinon. Renvoie
+   * l'identifiant normalise.
    */
   private String normalizeScopeId(ScopeType scopeType, String scopeId) {
     Objects.requireNonNull(scopeType, "scopeType");

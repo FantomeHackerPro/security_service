@@ -6,7 +6,7 @@ import fr.ece.security_service.enums.ScopeType;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Vue expurgée d'une ligne d'historique des changements (SEC-F-014). */
+/** Vue expurgée d'une ligne d'historique des changements. */
 public record SecurityChangeAuditResponse(
     UUID id,
     ChangeType changeType,

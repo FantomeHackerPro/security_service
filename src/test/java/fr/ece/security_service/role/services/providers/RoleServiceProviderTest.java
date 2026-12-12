@@ -44,9 +44,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
-/**
- * Tests unitaires des roles et de l'association role-permission (SEC-F-001, SEC-F-003, R9, R14).
- */
+/** Tests unitaires des roles et de l'association role-permission. */
 @ExtendWith(MockitoExtension.class)
 class RoleServiceProviderTest {
 

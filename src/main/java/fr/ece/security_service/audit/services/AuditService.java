@@ -7,8 +7,8 @@ import fr.ece.security_service.audit.dtos.response.SecurityChangeAuditResponse;
 import fr.ece.security_service.common.dtos.response.PagedResponse;
 
 /**
- * Contrat du module audit (SEC-F-014, SEC-F-015, SEC-NF-008). Les modules metier journalisent via
- * cette interface (R5) ; la consultation est bornee et controlee (R9, PRD §17).
+ * Contrat du module audit. Les modules metier journalisent via cette interface; la consultation est
+ * bornee et controlee.
  */
 public interface AuditService {
 

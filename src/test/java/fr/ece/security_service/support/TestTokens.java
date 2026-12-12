@@ -16,18 +16,17 @@ import java.security.interfaces.RSAPublicKey;
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
 /**
- * Utilitaires de test pour le contrat JWT commun (KCB) : generation de bi-cles RSA, publication
- * JWKS simulee et signature de tokens RS256 avec les claims du mapping ASPEN.
+ * Utilitaires de test pour le contrat JWT : generation de bi-cles RSA, publication JWKS simulee et
+ * signature de tokens RS256 avec les claims du mapping ASPEN.
  */
 public final class TestTokens {
 
   /** Issuer du realm de test (aligné sur le realm {@code aspen} des environnements). */
   public static final String ISSUER = "https://keycloak.test/realms/aspen";
 
-  /** Audience dediee du Security Service ({@code OPEN-SEC-07}, PO-1). */
+  /** Audience dediee du Security Service. */
   public static final String AUDIENCE = "security-service";
 
   private static final String KEY_ID = "test-key-1";
@@ -70,10 +69,7 @@ public final class TestTokens {
         .issueTime(Date.from(now))
         .expirationTime(Date.from(now.plusSeconds(300)))
         .claim("azp", "project-management")
-        .claim("account_status", "ACTIVE")
-        .claim("email", "user@example.com")
-        .claim("preferred_username", "user1")
-        .claim("realm_access", Map.of("roles", List.of("user")));
+        .claim("account_status", "ACTIVE");
   }
 
   public static String signToken(KeyPair keyPair, JWTClaimsSet claims) throws JOSEException {

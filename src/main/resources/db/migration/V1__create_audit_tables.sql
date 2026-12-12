@@ -1,6 +1,5 @@
--- S1 (audit) : historique des changements de droits et audit des decisions (SEC-F-014, SEC-F-015,
--- SEC-NF-008). Prefixe de table `security_` confirme (contradiction C9, DECISIONS.md).
--- Lignes append-only : aucune contrainte de version, aucune mise a jour attendue.
+-- Historique des changements de droits et audit des decisions d'autorisation.
+-- Lignes append-only: aucune contrainte de version, aucune mise a jour attendue.
 
 CREATE TABLE security_change_audit (
   id             UUID         NOT NULL,

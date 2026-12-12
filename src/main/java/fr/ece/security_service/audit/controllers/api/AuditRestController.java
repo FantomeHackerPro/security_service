@@ -16,9 +16,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Consultation controlee de l'audit (PRD §17, R31). La lecture est bornee (R9) et reservee a
- * l'autorite {@code security.audit.read}. Controleur fin : delegue au service, n'expose que des
- * DTO.
+ * Consultation controlee de l'audit. La lecture est bornee et reservee a l'autorite {@code
+ * security.audit.read}. Controleur fin: delegue au service, n'expose que des DTO.
  */
 @RestController
 @RequestMapping("/api/v1/audit")

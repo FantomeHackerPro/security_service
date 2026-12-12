@@ -24,9 +24,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * Tests de non-regression de l'isolation des portees (SEC-F-011, SEC-F-012, AT-SEC-016, DoD §23 ;
- * `DEC-S7-03`) : un droit accorde dans une portee ne doit jamais fuiter vers une autre portee de
- * meme type ni vers un autre niveau de portee (acces croises refuses).
+ * Tests de non-regression de l'isolation des portees : un droit accorde dans une portee ne doit
+ * jamais fuiter vers une autre portee de meme type ni vers un autre niveau de portee (acces croises
+ * refuses).
  */
 @AutoConfigureMockMvc
 class CrossScopeIsolationIntegrationTest extends AbstractIntegrationTest {
@@ -104,7 +104,7 @@ class CrossScopeIsolationIntegrationTest extends AbstractIntegrationTest {
                     .formatted(actor, action, scopeType, scopeIdJson)));
   }
 
-  /** Cree un role ASPEN portant les permissions demandees (catalogue seede, S2). */
+  /** Cree un role ASPEN portant les permissions demandees (catalogue seede). */
   private RoleResponse newRole(String... permissionCodes) {
     String code = "ROLE_" + UUID.randomUUID().toString().substring(0, 8);
     RoleResponse role =

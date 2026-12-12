@@ -4,7 +4,7 @@ import fr.ece.security_service.audit.dtos.response.AuthorizationDecisionAuditRes
 import fr.ece.security_service.audit.entities.AuthorizationDecisionAudit;
 import org.mapstruct.Mapper;
 
-/** Conversion entite -> DTO de reponse pour l'audit des decisions (SEC-F-015). */
+/** Conversion entite -> DTO de reponse pour l'audit des decisions. */
 @Mapper(componentModel = "spring")
 public interface AuthorizationDecisionAuditMapper {
 

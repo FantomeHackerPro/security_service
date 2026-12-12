@@ -10,19 +10,18 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-/** Acces aux roles (SEC-F-001). Filtrage borne cote serveur (R9) ; aucune requete N+1 (R28). */
+/** Acces aux roles. Filtrage borne cote serveur; aucune requete N+1. */
 public interface RoleRepository extends JpaRepository<Role, UUID> {
 
   /**
-   * Verifie l'unicite fonctionnelle du code avant creation (courtoisie : filet = contrainte
-   * UNIQUE).
+   * Verifie l'unicite fonctionnelle du code avant creation (courtoisie: filet = contrainte UNIQUE).
    */
   boolean existsByCode(String code);
 
-  /** Resout un role par son code fonctionnel stable (SEC-F-003/004, R5). */
+  /** Resout un role par son code fonctionnel stable. */
   Optional<Role> findByCode(String code);
 
-  /** Recherche paginee avec filtre optionnel sur l'etat (R9). */
+  /** Recherche paginee avec filtre optionnel sur l'etat. */
   @Query(
       """
       select r from Role r

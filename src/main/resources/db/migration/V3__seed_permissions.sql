@@ -1,6 +1,6 @@
--- S2 (permission) : seed du catalogue initial de permissions derive du PRD §10 (SEC-F-002).
--- Seed minimal + extension progressive (OPEN-SEC-01, option 3). Les revisions ulterieures passent par
--- de nouvelles migrations. Le marquage `owner_only` est provisoire, deduit du PRD §11 (OPEN-SEC-02).
+-- Seed du catalogue initial de permissions.
+-- Seed minimal + extension progressive: les revisions ulterieures passent par de nouvelles
+-- migrations. Le marquage `owner_only` est provisoire.
 
 INSERT INTO security_permission
   (id, code, domain, action, resource, description, criticality, owner_only, state, version,

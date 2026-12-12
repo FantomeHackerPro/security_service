@@ -25,9 +25,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Tests d'integration du module policy (SEC-F-019, SEC-F-020, R9, R14, R15, R16, R21) : persistance
- * reelle (Testcontainers), exposition controlee, cycle brouillon/actif/inactif, coherence de
- * portee, journalisation d'audit et codes d'erreur.
+ * Tests d'integration du module policy: persistance reelle (Testcontainers), exposition controlee,
+ * cycle brouillon/actif/inactif, coherence de portee, journalisation d'audit et codes d'erreur.
  */
 @AutoConfigureMockMvc
 class PolicyIntegrationTest extends AbstractIntegrationTest {

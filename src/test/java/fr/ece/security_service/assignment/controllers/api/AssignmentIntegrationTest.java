@@ -32,10 +32,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Tests d'integration du module assignment (SEC-F-004, SEC-F-005, SEC-F-010, SEC-F-013, SEC-F-016,
- * SEC-F-018 ; R9, R14, R16) : persistance reelle (Testcontainers), idempotence des affectations,
- * droits effectifs, anti-escalade et protection Owner, coherence de portee, autorisations et codes
- * d'erreur.
+ * Tests d'integration du module assignment : persistance reelle (Testcontainers), idempotence des
+ * affectations, droits effectifs, anti-escalade et protection Owner, coherence de portee,
+ * autorisations et codes d'erreur.
  */
 @AutoConfigureMockMvc
 class AssignmentIntegrationTest extends AbstractIntegrationTest {
@@ -78,7 +77,7 @@ class AssignmentIntegrationTest extends AbstractIntegrationTest {
             .getContentAsString();
     String id = JsonPath.read(created, "$.id");
 
-    // Deuxieme affectation identique : idempotente (R14, SEC-F-018), meme identifiant.
+    // Deuxieme affectation identique: idempotente, meme identifiant.
     mockMvc
         .perform(
             post("/api/v1/assignments")
@@ -189,7 +188,7 @@ class AssignmentIntegrationTest extends AbstractIntegrationTest {
   @Test
   void changeStateRejectsEscalationOnOwnerRole() throws Exception {
     // Le role cible detient une permission sensible (organization.delete, owner_only) que l'acteur
-    // ne detient pas : protection Owner (SEC-F-010) via la regle de sous-ensemble.
+    // ne detient pas: protection Owner via la regle de sous-ensemble.
     String stateActor = "admin-" + UUID.randomUUID();
     bootstrapActor(stateActor, "project.read");
     RoleResponse target = newRole("organization.delete");
@@ -220,7 +219,7 @@ class AssignmentIntegrationTest extends AbstractIntegrationTest {
     String actor = "admin-" + UUID.randomUUID();
     bootstrapActor(actor, "project.read");
 
-    // PLATFORM avec scopeId : incoherent (R16).
+    // PLATFORM avec scopeId : incoherent.
     mockMvc
         .perform(
             post("/api/v1/assignments")
@@ -234,7 +233,7 @@ class AssignmentIntegrationTest extends AbstractIntegrationTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
 
-    // ORGANIZATION sans scopeId : incoherent (R16).
+    // ORGANIZATION sans scopeId : incoherent.
     mockMvc
         .perform(
             post("/api/v1/assignments")
@@ -331,7 +330,7 @@ class AssignmentIntegrationTest extends AbstractIntegrationTest {
     return JsonPath.read(created, "$.id");
   }
 
-  /** Cree un role portant les permissions demandees (catalogue seede, S2). */
+  /** Cree un role portant les permissions demandees (catalogue seede). */
   private RoleResponse newRole(String... permissionCodes) {
     String code = "ROLE_" + UUID.randomUUID().toString().substring(0, 8);
     RoleResponse role =
@@ -344,7 +343,7 @@ class AssignmentIntegrationTest extends AbstractIntegrationTest {
 
   /**
    * Etalonne l'acteur avec un role PLATFORM portant les permissions demandees. Le bootstrap passe
-   * directement par le repository afin de rompre le verrou d'amarçage (anti-escalade, SEC-F-016) :
+   * directement par le repository afin de rompre le verrou d'amarçage (anti-escalade,:
    * l'anti-escalade est justement ce que les tests verifient, il ne peut donc pas servir a
    * s'auto-provisionner.
    */

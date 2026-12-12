@@ -1,8 +1,7 @@
--- S6 (policy) : politiques d'autorisation (SEC-F-020, SEC-F-019, PRD §14 « authorization_policy »).
--- Nom de table aligne sur le nom logique du PRD §14 et la table voisine `authorization_decision_audit` (C9).
--- Modele S6 (DEC-POLICY-01/03) : `definition` opaque (non interpretee), metadonnees structurees
--- (code, nom, etat, priorite, portee). Portee unique (OPEN-SEC-05) : scope_id nul pour PLATFORM.
--- Aucune suppression physique (R21) : etat DRAFT/ACTIVE/INACTIVE. Une migration par evolution, jamais reecrite (R22).
+-- Politiques d'autorisation.
+-- `definition` stockee opaque (non interpretee), metadonnees structurees
+-- (code, nom, etat, priorite, portee). Portee unique: scope_id nul pour PLATFORM.
+-- Aucune suppression physique: etat DRAFT/ACTIVE/INACTIVE. Une migration par evolution, jamais reecrite.
 
 CREATE TABLE authorization_policy (
   id          UUID         NOT NULL,

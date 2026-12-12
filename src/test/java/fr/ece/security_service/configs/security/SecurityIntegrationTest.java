@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Verifie le socle de securite : 401/403 en JSON, routes publiques, en-tete de correlation. */
+/** Verifie le socle de securite: 401/403 en JSON, routes publiques, en-tete de correlation. */
 @AutoConfigureMockMvc
 class SecurityIntegrationTest extends AbstractIntegrationTest {
 

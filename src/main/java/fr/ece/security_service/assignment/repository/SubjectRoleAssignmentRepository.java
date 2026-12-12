@@ -13,15 +13,15 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 /**
- * Acces aux affectations de roles (SEC-F-004). Filtrage borne cote serveur (R9) ; l'idempotence
- * (R14) s'appuie sur {@code findExisting} ; les droits effectifs d'un acteur s'appuient sur {@code
- * findEffective} (portee cible + portee globale PLATFORM). Aucune requete N+1 (R28).
+ * Acces aux affectations de roles. Filtrage borne cote serveur; l'idempotence s'appuie sur {@code
+ * findExisting}; les droits effectifs d'un acteur s'appuient sur {@code findEffective} (portee
+ * cible + portee globale PLATFORM). Aucune requete N+1.
  */
 public interface SubjectRoleAssignmentRepository
     extends JpaRepository<SubjectRoleAssignment, UUID> {
 
   /**
-   * Affectation precise (acteur, role, portee), support de l'idempotence (R14). Le predicat gere
+   * Affectation precise (acteur, role, portee), support de l'idempotence. Le predicat gere
    * explicitement le {@code scope_id} nul de la portee PLATFORM.
    */
   @Query(
@@ -39,9 +39,8 @@ public interface SubjectRoleAssignmentRepository
       @Param("scopeId") String scopeId);
 
   /**
-   * Affectations actives contribuant aux droits effectifs d'un acteur pour une portee cible : la
-   * portee globale {@code PLATFORM} et la portee strictement identique a la cible (OPEN-SEC-05,
-   * option 1).
+   * Affectations actives contribuant aux droits effectifs d'un acteur pour une portee cible: la
+   * portee globale {@code PLATFORM} et la portee strictement identique a la cible.
    */
   @Query(
       """
@@ -58,7 +57,7 @@ public interface SubjectRoleAssignmentRepository
       @Param("platform") ScopeType platform,
       @Param("activeState") AssignmentState activeState);
 
-  /** Recherche paginee avec filtres optionnels (R9). */
+  /** Recherche paginee avec filtres optionnels. */
   @Query(
       """
       select a from SubjectRoleAssignment a

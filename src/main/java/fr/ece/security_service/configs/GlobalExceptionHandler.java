@@ -21,8 +21,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
- * Gestion centralisee des erreurs : traduit les exceptions en reponses JSON selon le schema unique
- * {@link ApiErrorResponse} (R13), sans exposer de detail interne.
+ * Gestion centralisee des erreurs: traduit les exceptions en reponses JSON selon le schema unique
+ * {@link ApiErrorResponse}, sans exposer de detail interne.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
