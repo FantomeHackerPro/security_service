@@ -63,12 +63,16 @@ public class JwtConfig {
   }
 
   /**
-   * Convertisseur JWT vers l'authentification: autorites standard uniquement ({@code scope}/{@code
-   * scp} → {@code SCOPE_*}). Les roles du realm Keycloak ne sont pas convertis en autorites.
+   * Convertisseur JWT vers l'authentification : autorites standard ({@code scope}/{@code scp}) et
+   * codes du claim {@code permissions} comme autorites. Les roles du realm Keycloak ne sont pas
+   * convertis.
    */
   @Bean
-  JwtAuthenticationConverter jwtAuthenticationConverter() {
-    return new JwtAuthenticationConverter();
+  JwtAuthenticationConverter jwtAuthenticationConverter(JwtProperties properties) {
+    JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+    converter.setJwtGrantedAuthoritiesConverter(
+        new JwtPermissionsAuthoritiesConverter(properties.permissionsClaim()));
+    return converter;
   }
 
   private static OAuth2TokenValidator<Jwt> issuerValidator(String issuerUri) {

@@ -58,7 +58,8 @@ class JwtDecoderTest {
             TestTokens.ISSUER,
             wireMock.baseUrl() + JWKS_PATH,
             List.of(TestTokens.AUDIENCE),
-            Duration.ofSeconds(30));
+            Duration.ofSeconds(30),
+            "permissions");
     return new JwtConfig().jwtDecoder(properties);
   }
 
@@ -159,7 +160,8 @@ class JwtDecoderTest {
             TestTokens.ISSUER,
             "http://127.0.0.1:9" + JWKS_PATH,
             List.of(TestTokens.AUDIENCE),
-            Duration.ofSeconds(30));
+            Duration.ofSeconds(30),
+            "permissions");
     JwtDecoder decoder = new JwtConfig().jwtDecoder(properties);
     assertThatThrownBy(() -> decoder.decode("header.payload.signature"))
         .isInstanceOf(JwtException.class);
@@ -168,7 +170,8 @@ class JwtDecoderTest {
   @Test
   void failsFastWhenIssuerMissing() {
     JwtProperties properties =
-        new JwtProperties("", "http://localhost/jwks", List.of("aud"), Duration.ofSeconds(30));
+        new JwtProperties(
+            "", "http://localhost/jwks", List.of("aud"), Duration.ofSeconds(30), "permissions");
     org.assertj.core.api.Assertions.assertThatThrownBy(() -> new JwtConfig().jwtDecoder(properties))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("issuer-uri");
@@ -178,7 +181,11 @@ class JwtDecoderTest {
   void failsFastWhenAudiencesEmpty() {
     JwtProperties properties =
         new JwtProperties(
-            TestTokens.ISSUER, "http://localhost/jwks", List.of(), Duration.ofSeconds(30));
+            TestTokens.ISSUER,
+            "http://localhost/jwks",
+            List.of(),
+            Duration.ofSeconds(30),
+            "permissions");
     org.assertj.core.api.Assertions.assertThatThrownBy(() -> new JwtConfig().jwtDecoder(properties))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("audiences");

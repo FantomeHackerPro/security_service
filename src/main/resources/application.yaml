@@ -28,6 +28,8 @@ security:
     audiences: ${SECURITY_JWT_AUDIENCES:}
     # Tolérance d'horloge pour exp/nbf.
     clock-skew: ${SECURITY_JWT_CLOCK_SKEW:PT30S}
+    # Claim JWT listant les codes de permission (ex. security.role.read) mappés en autorités.
+    permissions-claim: ${SECURITY_JWT_PERMISSIONS_CLAIM:permissions}
   decision:
     # Le client appelant est dérivé du JWT (claim `azp`, repli `client_id`).
     # Statut du compte transmis par claim; confirmé via Identity pour les actions sensibles.

@@ -12,7 +12,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties(prefix = "security.jwt")
 public record JwtProperties(
-    String issuerUri, String jwkSetUri, List<String> audiences, Duration clockSkew) {
+    String issuerUri,
+    String jwkSetUri,
+    List<String> audiences,
+    Duration clockSkew,
+    String permissionsClaim) {
 
   public JwtProperties {
     if (audiences == null) {
@@ -21,6 +25,9 @@ public record JwtProperties(
     if (clockSkew == null) {
       // Tolérance d'horloge par defaut, surchargeable par environnement.
       clockSkew = Duration.ofSeconds(30);
+    }
+    if (permissionsClaim == null || permissionsClaim.isBlank()) {
+      permissionsClaim = "permissions";
     }
   }
 }

@@ -112,6 +112,18 @@ class JwtBearerIntegrationTest extends AbstractIntegrationTest {
   }
 
   @Test
+  void permissionsClaimGrantsAuthorities() throws Exception {
+    // Le claim `permissions` porte les codes de permission et alimente les autorites Spring.
+    var claims =
+        TestTokens.defaultClaims().claim("permissions", java.util.List.of("test.read")).build();
+    String token = "Bearer " + TestTokens.signToken(KEY_PAIR, claims);
+    mockMvc
+        .perform(get("/test/protected").header("Authorization", token))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("ok"));
+  }
+
+  @Test
   void realmRolesDoNotGrantAuthorities() throws Exception {
     // Les roles du realm Keycloak ne sont pas convertis en autorites: le endpoint reste refuse.
     var claims =
