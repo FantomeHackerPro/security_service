@@ -44,9 +44,14 @@ public class AssignmentRestController {
   private static final String MANAGE = "hasAuthority('security.assignment.manage')";
 
   private final AssignmentService assignmentService;
+  private final fr.ece.security_service.integration.identity.PermissionsSyncService
+      permissionsSyncService;
 
-  public AssignmentRestController(AssignmentService assignmentService) {
+  public AssignmentRestController(
+      AssignmentService assignmentService,
+      fr.ece.security_service.integration.identity.PermissionsSyncService permissionsSyncService) {
     this.assignmentService = assignmentService;
+    this.permissionsSyncService = permissionsSyncService;
   }
 
   @PostMapping
@@ -86,6 +91,15 @@ public class AssignmentRestController {
   @Operation(summary = "Consulter une affectation")
   public AssignmentResponse findById(@PathVariable UUID id) {
     return assignmentService.findById(id);
+  }
+
+  @PostMapping("/permissions/resync")
+  @PreAuthorize(MANAGE)
+  @Operation(
+      summary = "Resynchroniser les claims permissions de tous les sujets actifs chez Identity")
+  public fr.ece.security_service.integration.identity.dtos.response.PermissionsResyncResponse
+      resyncPermissions() {
+    return permissionsSyncService.resyncAll();
   }
 
   @PostMapping("/{id}/state")

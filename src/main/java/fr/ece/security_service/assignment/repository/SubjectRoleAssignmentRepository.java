@@ -57,6 +57,23 @@ public interface SubjectRoleAssignmentRepository
       @Param("platform") ScopeType platform,
       @Param("activeState") AssignmentState activeState);
 
+  /** Sujets distincts avec une affectation active du role donne (toutes portees). */
+  @Query(
+      """
+      select distinct a.subjectId from SubjectRoleAssignment a
+      where a.roleId = :roleId and a.state = :state
+      """)
+  List<String> findDistinctSubjectIdsByRoleIdAndState(
+      @Param("roleId") UUID roleId, @Param("state") AssignmentState state);
+
+  /** Sujets distincts avec au moins une affectation active (toutes portees). */
+  @Query(
+      """
+      select distinct a.subjectId from SubjectRoleAssignment a
+      where a.state = :state
+      """)
+  List<String> findDistinctSubjectIdsByState(@Param("state") AssignmentState state);
+
   /** Recherche paginee avec filtres optionnels. */
   @Query(
       """

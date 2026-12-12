@@ -56,18 +56,21 @@ public class AssignmentServiceProvider implements AssignmentService {
   private final AssignmentMapper mapper;
   private final AuditService auditService;
   private final Clock clock;
+  private final org.springframework.context.ApplicationEventPublisher eventPublisher;
 
   public AssignmentServiceProvider(
       SubjectRoleAssignmentRepository repository,
       RoleService roleService,
       AssignmentMapper mapper,
       AuditService auditService,
-      Clock clock) {
+      Clock clock,
+      org.springframework.context.ApplicationEventPublisher eventPublisher) {
     this.repository = repository;
     this.roleService = roleService;
     this.mapper = mapper;
     this.auditService = auditService;
     this.clock = clock;
+    this.eventPublisher = eventPublisher;
   }
 
   @Override
@@ -108,6 +111,9 @@ public class AssignmentServiceProvider implements AssignmentService {
     entity.setUpdatedAt(now);
     SubjectRoleAssignment saved = repository.save(entity);
     record(ChangeType.ASSIGNMENT, saved, role.code(), before, stateOf(saved), actorId);
+    eventPublisher.publishEvent(
+        new fr.ece.security_service.integration.identity.events.SubjectPermissionsChangedEvent(
+            request.subjectId()));
     return mapper.toResponse(saved, role.code());
   }
 
@@ -160,6 +166,9 @@ public class AssignmentServiceProvider implements AssignmentService {
     ChangeType changeType =
         state == AssignmentState.INACTIVE ? ChangeType.REVOCATION : ChangeType.ASSIGNMENT;
     record(changeType, saved, role.code(), before, stateOf(saved), actorId);
+    eventPublisher.publishEvent(
+        new fr.ece.security_service.integration.identity.events.SubjectPermissionsChangedEvent(
+            entity.getSubjectId()));
     return mapper.toResponse(saved, role.code());
   }
 
@@ -192,6 +201,19 @@ public class AssignmentServiceProvider implements AssignmentService {
             .toList();
     return new SubjectEffectiveRightsResponse(
         subjectId, scopeType, normalizedScopeId, roleCodes, permissionCodes);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<String> findActiveSubjectIdsByRoleId(UUID roleId) {
+    Objects.requireNonNull(roleId, "roleId");
+    return repository.findDistinctSubjectIdsByRoleIdAndState(roleId, AssignmentState.ACTIVE);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<String> findAllActiveSubjectIds() {
+    return repository.findDistinctSubjectIdsByState(AssignmentState.ACTIVE);
   }
 
   private void assertActorHolds(

@@ -40,6 +40,15 @@ security:
       # Durée de conservation par type de journal, paramétrable par profil.
       change-audit-days: ${SECURITY_AUDIT_CHANGE_RETENTION_DAYS:1095}
       decision-audit-days: ${SECURITY_AUDIT_DECISION_RETENTION_DAYS:365}
+  integrations:
+    identity:
+      # Republication des permissions (claim JWT) chez Identity Service, best-effort après commit.
+      base-url: ${IDENTITY_SERVICE_URL:http://localhost:8080}
+      token-uri: ${KEYCLOAK_TOKEN_URI:}
+      client-id: ${IDENTITY_PERMISSIONS_CLIENT_ID:}
+      client-secret: ${IDENTITY_PERMISSIONS_CLIENT_SECRET:}
+      connect-timeout: ${IDENTITY_CONNECT_TIMEOUT:PT2S}
+      read-timeout: ${IDENTITY_READ_TIMEOUT:PT5S}
 
 server:
   port: ${SERVER_PORT:8081}

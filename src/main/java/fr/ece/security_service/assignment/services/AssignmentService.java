@@ -43,4 +43,12 @@ public interface AssignmentService {
   /** Droits effectifs d'un acteur dans une portee (roles + permissions). */
   SubjectEffectiveRightsResponse effectiveRights(
       String subjectId, ScopeType scopeType, String scopeId);
+
+  /**
+   * Identifiants des sujets ayant au moins une affectation active du role donne (toutes portees).
+   */
+  java.util.List<String> findActiveSubjectIdsByRoleId(UUID roleId);
+
+  /** Identifiants distincts des sujets ayant au moins une affectation active (toutes portees). */
+  java.util.List<String> findAllActiveSubjectIds();
 }

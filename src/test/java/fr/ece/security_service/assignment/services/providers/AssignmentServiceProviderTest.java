@@ -56,6 +56,7 @@ class AssignmentServiceProviderTest {
   @Mock private RoleService roleService;
   @Mock private AssignmentMapper mapper;
   @Mock private AuditService auditService;
+  @Mock private org.springframework.context.ApplicationEventPublisher eventPublisher;
 
   private AssignmentServiceProvider provider;
 
@@ -63,7 +64,12 @@ class AssignmentServiceProviderTest {
   void setUp() {
     provider =
         new AssignmentServiceProvider(
-            repository, roleService, mapper, auditService, Clock.fixed(NOW, ZoneOffset.UTC));
+            repository,
+            roleService,
+            mapper,
+            auditService,
+            Clock.fixed(NOW, ZoneOffset.UTC),
+            eventPublisher);
   }
 
   @Test

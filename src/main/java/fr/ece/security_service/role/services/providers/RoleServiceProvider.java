@@ -56,6 +56,7 @@ public class RoleServiceProvider implements RoleService {
   private final PermissionService permissionService;
   private final AuditService auditService;
   private final Clock clock;
+  private final org.springframework.context.ApplicationEventPublisher eventPublisher;
 
   public RoleServiceProvider(
       RoleRepository repository,
@@ -63,13 +64,15 @@ public class RoleServiceProvider implements RoleService {
       RoleMapper mapper,
       PermissionService permissionService,
       AuditService auditService,
-      Clock clock) {
+      Clock clock,
+      org.springframework.context.ApplicationEventPublisher eventPublisher) {
     this.repository = repository;
     this.rolePermissionRepository = rolePermissionRepository;
     this.mapper = mapper;
     this.permissionService = permissionService;
     this.auditService = auditService;
     this.clock = clock;
+    this.eventPublisher = eventPublisher;
   }
 
   @Override
@@ -161,6 +164,9 @@ public class RoleServiceProvider implements RoleService {
     ChangeType changeType =
         state == RoleState.INACTIVE ? ChangeType.DEACTIVATION : ChangeType.UPDATE;
     record(changeType, saved.getId(), before, stateOf(saved), actorId);
+    eventPublisher.publishEvent(
+        new fr.ece.security_service.integration.identity.events.RolePermissionsChangedEvent(
+            saved.getId()));
     return mapper.toResponse(saved);
   }
 
@@ -224,6 +230,9 @@ public class RoleServiceProvider implements RoleService {
         null,
         permissionState(permission.code(), role),
         actorId);
+    eventPublisher.publishEvent(
+        new fr.ece.security_service.integration.identity.events.RolePermissionsChangedEvent(
+            role.getId()));
     return new RolePermissionsResponse(role.getId(), currentCodes(role.getId()));
   }
 
@@ -248,6 +257,9 @@ public class RoleServiceProvider implements RoleService {
         permissionState(permission.code(), role),
         null,
         actorId);
+    eventPublisher.publishEvent(
+        new fr.ece.security_service.integration.identity.events.RolePermissionsChangedEvent(
+            role.getId()));
     return new RolePermissionsResponse(role.getId(), currentCodes(role.getId()));
   }
 

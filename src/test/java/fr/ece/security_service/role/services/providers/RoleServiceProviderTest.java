@@ -56,6 +56,7 @@ class RoleServiceProviderTest {
   @Mock private RoleMapper mapper;
   @Mock private PermissionService permissionService;
   @Mock private AuditService auditService;
+  @Mock private org.springframework.context.ApplicationEventPublisher eventPublisher;
 
   private RoleServiceProvider provider;
 
@@ -68,7 +69,8 @@ class RoleServiceProviderTest {
             mapper,
             permissionService,
             auditService,
-            Clock.fixed(NOW, ZoneOffset.UTC));
+            Clock.fixed(NOW, ZoneOffset.UTC),
+            eventPublisher);
   }
 
   @Test
