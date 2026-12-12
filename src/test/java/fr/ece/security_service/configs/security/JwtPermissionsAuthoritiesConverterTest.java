@@ -42,9 +42,16 @@ class JwtPermissionsAuthoritiesConverterTest {
   }
 
   @Test
+  void scalarStringClaimValueBecomesAuthority() {
+    assertThat(converter.convert(jwtWithPermissions("security.role.read")))
+        .extracting(GrantedAuthority::getAuthority)
+        .containsExactly("security.role.read");
+  }
+
+  @Test
   void absentOrMalformedClaimIsIgnored() {
     assertThat(converter.convert(jwtWithPermissions(null))).isEmpty();
-    assertThat(converter.convert(jwtWithPermissions("not-a-list"))).isEmpty();
+    assertThat(converter.convert(jwtWithPermissions(123))).isEmpty();
     assertThat(converter.convert(jwtWithPermissions(List.of(1, "", "  ", "ok"))))
         .extracting(GrantedAuthority::getAuthority)
         .containsExactly("ok");

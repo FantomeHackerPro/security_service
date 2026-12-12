@@ -38,6 +38,8 @@ public class JwtPermissionsAuthoritiesConverter
           .filter(StringUtils::hasText)
           .map(SimpleGrantedAuthority::new)
           .forEach(authorities::add);
+    } else if (claim instanceof String permission && StringUtils.hasText(permission)) {
+      authorities.add(new SimpleGrantedAuthority(permission));
     }
     return authorities;
   }
