@@ -43,6 +43,11 @@ Valeurs par defaut entre parentheses.
 | `SECURITY_JWT_JWK_SET_URI` | URI du jeu de cles (signature) ; a defaut, decouverte via `issuer-uri` | tous |
 | `SECURITY_JWT_AUDIENCES` | Audiences acceptees (`aud`), ex. `security-service` (**requis**, PO-1) | tous |
 | `SECURITY_JWT_CLOCK_SKEW` |Tolerance `exp`/`nbf` (`PT30S`, PO-6) | tous |
+| `SECURITY_JWT_PERMISSIONS_CLAIM` | Nom du claim JWT liste des codes de permission (`permissions`) | tous |
+| `IDENTITY_SERVICE_URL` | URL de base d'Identity Service pour la republication des permissions | tous |
+| `KEYCLOAK_TOKEN_URI` | Endpoint token OpenID du realm (client_credentials) | tous |
+| `IDENTITY_PERMISSIONS_CLIENT_ID` / `IDENTITY_PERMISSIONS_CLIENT_SECRET` | Client technique `aspen-security-service` | tous |
+| `IDENTITY_CONNECT_TIMEOUT` / `IDENTITY_READ_TIMEOUT` | Timeouts de l'appel Identity (`PT2S`/`PT5S`) | tous |
 | `SECURITY_CORS_ALLOWED_ORIGIN(S)` | Origines CORS (liste) | `local`/`prod` |
 | `SECURITY_DECISION_CLIENT_SERVICE_CLAIM` | Claim JWT portant le client appelant (`azp`) | tous |
 | `SECURITY_DECISION_ACCOUNT_STATUS_CLAIM` | Claim JWT du statut du compte (`account_status`) | tous |
