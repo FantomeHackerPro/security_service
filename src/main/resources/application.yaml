@@ -49,6 +49,10 @@ security:
       client-secret: ${IDENTITY_PERMISSIONS_CLIENT_SECRET:}
       connect-timeout: ${IDENTITY_CONNECT_TIMEOUT:PT2S}
       read-timeout: ${IDENTITY_READ_TIMEOUT:PT5S}
+      account-status:
+        # Vérification réelle du statut de compte (GET /api/v1/internal/subjects/{sub}/status)
+        # pour les décisions sensibles ; false = repli fail-closed (toujours DENY).
+        enabled: ${IDENTITY_ACCOUNT_STATUS_ENABLED:false}
 
 server:
   port: ${SERVER_PORT:8081}
