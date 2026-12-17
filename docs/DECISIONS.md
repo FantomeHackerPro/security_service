@@ -3,7 +3,7 @@
 > Journal vivant. Statuts : **PROPOSITION** (a valider par le responsable) — **ACTE** (validee, opposable) — **REJETE** — **SUPERSEDE**. Une decision en PROPOSITION ne peut pas etre codee : attendre la validation.
 > Rappel (§6 du prompt) : **ne pas trancher seul**. Chaque entree = question, options, recommandation, compromis, statut.
 
-Derniere mise a jour : 2026-12-09 (Etape 0, increments S0, S1, S2, S3, S4, S5, S6, S7, S8).
+Derniere mise a jour : 2026-12-18 (Etape 0, increments S0, S1, S2, S3, S4, S5, S6, S7, S8, S9).
 
 ---
 
@@ -231,6 +231,27 @@ Format : question / options / recommandation / compromis / statut.
 - **Options ecartees** : (2) `@Version` maximal seul (ne distingue pas les politiques retenues) ; (3) `code` de la politique decisive (perd l'information en cas de combinaison).
 - **Compromis** : permet de verifier a posteriori quelles politiques ont concouru, dans la limite de 32 caracteres et sans stocker la regle dans l'audit.
 
+### DEC-S9-01 — Consultation des sessions Keycloak de l'utilisateur courant (SEC-S01)
+- **Question** : comment exposer la consultation des sessions Keycloak d'un utilisateur (PRD `SEC-S01`) sans dupliquer un modele de session cote Security ?
+- **Statut** : ACTE (valide le 2026-12-18) — option **1** retenue : **proxy lecture Keycloak Admin REST, aucune persistance**.
+- **Decision** : le perimetre des sessions est lu **a la demande** via l'API d'administration Keycloak, `GET /admin/realms/{realm}/users/{id}/sessions`, expose via `GET /api/v1/security/sessions`. Un **client technique dedie** (`client_credentials`, habilite `manage-users` sur le realm) authentifie l'appel ; le sujet cible est **toujours** `sub` du token valide courant (`JwtClaimMapping.subject`), jamais un identifiant fourni par l'appelant (`R15`/`R18`). **Aucune table, aucune entite, aucun cache local** : conforme au PRD §4 (« ne creer aucune table pour des JWT, mots de passe ou sessions Keycloak par defaut »).
+- **Options ecartees** : (2) projeter les sessions en base Security (nouvelle entite + synchronisation, hors justification PRD §4) ; (3) lire les sessions du voisin Identity (couplage non prevu, `OPEN-SEC-04`).
+- **Compromis** : aucun etat local a maintenir, mais chaque consultation depend de la disponibilite de Keycloak Admin (voir `DEC-S9-03`).
+
+### DEC-S9-02 — Deconnexion contextualisee (SEC-S01, SEC-R06)
+- **Question** : que realise la deconnexion, et que promet-elle ?
+- **Statut** : ACTE (valide le 2026-12-18) — option **1** retenue : **logout Keycloak du sujet courant, sans fausse promesse de revocation immediate**.
+- **Decision** : `DELETE /api/v1/security/sessions` invoque `POST /admin/realms/{realm}/users/{id}/logout` sur le **sujet du token courant** (jamais un tiers ; aucun parametre d'identite accepte du corps). La reponse `204` signifie « demande de deconnexion transmise a l'autorite », **pas** « tous les JWT deja emis sont invalides » : conformement a `SEC-R06`, aucune revocation immediate n'est promise (les access tokens en circulation restent valides jusqu'a expiration). Le perimetre est l'utilisateur appelant uniquement (pas de deconnexion d'autrui, pas de session ciblee individuellement au MVP).
+- **Options ecartees** : (2) invalidation serveur des tokens deja emis (hors capacite d'un service stateless, exigerait une denylist) ; (3) deconnexion d'un tiers par un administrateur (hors perimetre `SEC-S01`, jamais sollicitee par `actorId` du corps).
+- **Compromis** : operation conforme a l'OIDC natif et journalisable ; l'utilisateur est informe d'un effet differe sur les tokens deja distribues.
+
+### DEC-S9-03 — Indisponibilite de Keycloak Admin (SEC-R03, R17)
+- **Question** : que retourner si Keycloak Admin est indisponible ou mal configure lors d'une consultation/deconnexion de sessions ?
+- **Statut** : ACTE (valide le 2026-12-18) — option **1** retenue : **503 fail-closed, aucun repli**.
+- **Decision** : toute indisponibilite (erreur reseau, `5xx`, configuration incomplete `security.keycloak.admin.*`) produit `SessionUnavailableException` → **`503 SERVICE_UNAVAILABLE`** (`code` stable) via `GlobalExceptionHandler`. Aucun cache ni repli local ne masque l'indisponibilite : la donnee de session provient exclusivement de l'autorite (`SEC-R03`). Conformement a `R17`, l'indisponibilite n'est **ni** interpretee comme un succes **ni** presentee comme une liste vide — l'appelant doit pouvoir distinguer « aucune session » de « autorite indisponible ». Timeouts bornes (`connect-timeout` `PT2S`, `read-timeout` `PT5S`, `R43`) et renouvellement unique du jeton admin sur `401`.
+- **Options ecartees** : (2) retourner une liste vide en cas d'indisponibilite (ambigu, viole la lisibilite « vide ≠ indisponible ») ; (3) cache local des sessions (donnee d'autorite => risque d'affichage obsolete, contraire a `SEC-R03`).
+- **Compromis** : disponibilite dependante de Keycloak Admin (assume, `SEC-NF-003`/fail-closed) ; en echange, aucune decision de securite n'est prise sur une donnee de session perimee.
+
 ---
 
 ## D. Contradictions ouvertes (rappel `INDEX.md` §7)
@@ -392,3 +413,39 @@ Format : question / options / recommandation / compromis / statut.
 - **Constats techniques** : `java.net.http` tente HTTP/2 par defaut — `JdkClientHttpRequestFactory` force `HttpVersion.HTTP_1_1` (WireMock/Jetty ne negocie pas h2c) ; Mockito strict stubs exige un stub par defaut `doNothing` avant un `doThrow` cible.
 - **Alignement catalogue (resolu)** : les `@PreAuthorize` des controleurs utilisaient des autorites `security.assignment.*`, `security.audit.*`, `security.decision.*`, `security.policy.*`, `security.permission.*` absentes du catalogue V3. **Decision (validee par le responsable)** : enrichment du catalogue — migration `V7__seed_security_admin_permissions.sql` ajoute les 8 codes manquants (`security.assignment.read/manage`, `security.audit.read`, `security.decision.evaluate`, `security.permission.read/manage`, `security.policy.read/manage`), `owner_only` sur les actions de gestion coherentes avec `security.role.manage`/`security.permission.assign`. Les `@PreAuthorize` restent inchanges ; un role doit desormais porter ces codes pour que le claim `permissions` satisfasse les endpoints admin.
 - **Cote realm (a provisionner)** : client `aspen-security-service` (audience `aspen-identity-api`), attribut utilisateur `permissions` + protocol mapper → claim `permissions` sur les access tokens.
+
+### `context` — Contexte authentifie courant `GET /api/v1/security/me` (SEC-M03)
+- **Statut** : REALISE (commit `0ff0cfa`) — `mvnw clean verify` vert ; aucune migration, aucune entite.
+- **Exigence** : `SEC-M03` « Contexte authentifie courant (sub/issuer, droits transversaux utiles) obtenu depuis un token valide ; contrat reutilisable par frontend » ; regles `R2`, `R4`, `R6`, `R15`, `R18`, `R31`, `R33`.
+- **Decision (retenue)** : le contrat de contexte se limite aux donnees **derivees du token de securite** — `subject` (claim `sub` via `JwtClaimMapping.subject`), `issuer` (claim `iss`) et autorites transversales (`Authentication.getAuthorities`, codes de permission et scopes). **Aucun token brut, aucun appel Identity, aucune persistance** : distinct du profil Identity (qui reste la source des donnees personnelles).
+- **Implementation** : `context/controllers/api/AuthenticatedContextRestController` (`GET /api/v1/security/me`, controle accessible a tout porteur d'un token valide), `context/services/AuthenticatedContextService` (+`AuthenticatedContextServiceProvider`, normalise les autorites : non vides, distinctes, triees), `context/dtos/response/AuthenticatedContextResponse` (`record`).
+- **Tests** : `AuthenticatedContextIntegrationTest` (3, Testcontainers + WireMock JWKS : contexte d'un token valide avec assertion `doesNotContain(token)`, `401` sans token, `401` signature invalide).
+
+### Statut de compte Identity — `RestAccountStatusVerifier` (SEC-F-021 / OPEN-SEC-03)
+- **Statut** : REALISE (commit `5633271`) — `mvnw clean verify` vert.
+- **Exigence** : `SEC-F-021`/`AT-SEC-010` (attestation du compte avant action sensible) ; regles `R16`, `R17`, `R30`, `R32`, `R33`, `R43`. Realise le volet « controle Identity pour les actions sensibles » d'`OPEN-SEC-03`.
+- **Decision (retenue)** : la verification reelle du statut est **activable** (`security.integrations.identity.account-status.enabled`, env `IDENTITY_ACCOUNT_STATUS_ENABLED`, defaut `false`) ; tant qu'elle est desactivee, `FailClosedAccountStatusVerifier` reste le repli **deny-by-default** (leve systematiquement `AccountStatusUnavailableException`, jamais un `ACTIVE` par defaut).
+- **Implementation** : `integration/identity/RestAccountStatusVerifier` (`@ConditionalOnProperty`, token `client_credentials` mis en cache, renouvellement unique sur `401`, `GET /api/v1/internal/subjects/{subject}/status` — `200`+`ACTIVE` ⇒ actif ; `200` autre statut ou `404` (sujet sans identite ASPEN) ⇒ inactif ; reseau/`5xx`/contrat ⇒ `AccountStatusUnavailableException`), `FailClosedAccountStatusVerifier`, `AccountStatusUnavailableException`, `IdentityIntegrationProperties` (`security.integrations.identity.*`, timeouts bornes).
+- **Tests** : `RestAccountStatusVerifierTest` (6, WireMock). Le client REST est isolable hors contexte Spring via un constructeur package-private `(RestClient, IdentityIntegrationProperties, Clock)`.
+
+### Catalogues permissions V8/V9 — codes d'action PM et Identity (GAP-CONTRACT-01)
+- **Statut** : REALISE (commit `4ad5aa4`) — migrations additives, sans changement de schema.
+- **Decision (retenue)** : completer le catalogue `security_permission` avec les codes d'action emis par les services consommateurs mais absents des seeds `V3`/`V7`, faute de quoi toute operation protegee retourne `UNKNOWN_ACTION` → `DENY` (`GAP-CONTRACT-01`).
+- **Implementation** : `V8__seed_project_management_permissions.sql` (35 codes d'action de project-management-service), `V9__seed_identity_permissions.sql` (11 codes d'action d'identity-service, complement de V8). Marquage `owner_only`/`criticality` provisoire, coherent avec `V3`, a affiner avec le referentiel des permissions.
+
+### S9 — `session` : sessions Keycloak et deconnexion contextualisee (2026-12-18)
+- **Statut** : REALISE — `mvnw clean verify` vert (**218 tests**, 0 echec, 0 ignore, Spotless OK, JaCoCo OK) ; Flyway **v9** inchange (aucune migration S9), `ddl-auto=validate` OK.
+- **Exigence** : `SEC-S01` (Should) « Consultation utilisateur des sessions Keycloak et deconnexion contextualisee si contrat natif deja integre » ; regles `SEC-R02/R03/R06/R08`, `R4`, `R6`, `R31`, `R32`, `R33`, `R43`, `R44`, `R46`.
+- **Livre (integration)** : `integration/keycloak/` — `KeycloakAdminSessionClient` (SPI `listSessions(subject)` / `logout(subject)`), `KeycloakAdminSessionClientProvider` (`@Component`, token `client_credentials` mis en cache avec marge de 30 s, renouvellement unique sur `401`, `GET /admin/realms/{realm}/users/{id}/sessions`, `POST .../logout`, `RestClient` sur `HttpClient` HTTP/1.1 + `JdkClientHttpRequestFactory`, timeouts bornes), `KeycloakAdminProperties` (`security.keycloak.admin.*`, defauts realm `aspen`, `PT2S`/`PT5S`), `KeycloakSessionRecord`, `SessionUnavailableException`.
+- **Livre (module `session`)** : `dtos/response/SessionResponse` (`id`, `ipAddress`, `start`, `lastAccess`, `@Schema`), `services/SessionService` (interface), `services/providers/SessionServiceProvider` (delegation + mapping DTO), `controllers/api/SessionRestController` (`GET`/`DELETE /api/v1/security/sessions`).
+- **Livre (transverse)** : `GlobalExceptionHandler` — `SessionUnavailableException` → `503 SERVICE_UNAVAILABLE` ; `OpenApiConfig` — reponse `503` documentee sur les chemins `/api/v1/security/sessions` ; `application.yaml` — bloc `security.keycloak.admin.*` (`KEYCLOAK_ADMIN_*`).
+- **Livre (tests)** : `KeycloakAdminSessionClientProviderTest` (4, WireMock : jeton admin, `POST .../logout`, configuration incomplete → fail-closed, `5xx` Keycloak) ; `SessionServiceProviderTest` (4, Mockito) ; `SessionIntegrationTest` (4, Testcontainers + 2 `WireMockServer` JWKS/Keycloak : liste, logout, `503`, `401` sans token).
+- **Decisions S9 retenues (validees par le responsable le 2026-12-18, options recommandees)** :
+  - **`DEC-S9-01` (consultation)** : **ACTE option 1** — proxy lecture Keycloak Admin REST a la demande, aucune table/entite/cache (PRD §4), sujet cible = `sub` du token courant.
+  - **`DEC-S9-02` (deconnexion)** : **ACTE option 1** — logout Keycloak du sujet courant uniquement, `204` sans promesse de revocation immediate (`SEC-R06`).
+  - **`DEC-S9-03` (indisponibilite)** : **ACTE option 1** — `503` fail-closed via `SessionUnavailableException`, aucun repli (`SEC-R03`/`R17`).
+- **Constats techniques a l'implementation** (outillage, non fonctionnels, reversibles) :
+  - **HTTP/1.1 force** : comme `IdentityPermissionsClientProvider`, `java.net.http` negocie h2c par defaut ; `HttpVersion.HTTP_1_1` est impose pour rester compatible WireMock/Jetty.
+  - **Test du client isolable hors contexte Spring** : le provider expose un constructeur package-private `(RestClient, KeycloakAdminProperties, Clock)` permettant d'injecter un `RestClient` construit sur un `WireMockServer`, sans demarrer l'application (un test sur le constructeur `@Autowired` provoquait un `HttpTimeoutException`).
+  - **Contrat Keycloak Admin** : le realm doit exposer un client technique habilite `manage-users` (voir `security.keycloak.admin.*`) ; sans `token-uri`/`client-id`/`client-secret`, le service **refuse** (`503`) plutot que de tenter un appel non authentifie.
+- **En attente** : provisionnement du client technique Keycloak Admin cote realm (audience/habilitation `manage-users`) ; contrat Identity (`DEC-ALIGN-01` complet, `C2`, `C3`) ; validation en lot (`DEC-ARB-01/03/05/06`) ; `OPEN-SEC-10` (interface admin, non bloquant).

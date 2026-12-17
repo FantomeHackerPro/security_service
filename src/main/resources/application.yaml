@@ -35,6 +35,17 @@ security:
     # Statut du compte transmis par claim; confirmé via Identity pour les actions sensibles.
     client-service-claim: ${SECURITY_DECISION_CLIENT_SERVICE_CLAIM:azp}
     account-status-claim: ${SECURITY_DECISION_ACCOUNT_STATUS_CLAIM:account_status}
+  keycloak:
+    admin:
+      # API Admin Keycloak (sessions de l'utilisateur). Sans token-uri/client-id/client-secret,
+      # l'acces aux sessions est indisponible (refus explicite 503, jamais d'autorisation).
+      base-url: ${KEYCLOAK_ADMIN_BASE_URL:http://localhost:8080}
+      token-uri: ${KEYCLOAK_TOKEN_URI:}
+      realm: ${KEYCLOAK_ADMIN_REALM:aspen}
+      client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:}
+      client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:}
+      connect-timeout: ${KEYCLOAK_ADMIN_CONNECT_TIMEOUT:PT2S}
+      read-timeout: ${KEYCLOAK_ADMIN_READ_TIMEOUT:PT5S}
   audit:
     retention:
       # Durée de conservation par type de journal, paramétrable par profil.

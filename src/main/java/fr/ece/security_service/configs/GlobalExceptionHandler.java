@@ -1,5 +1,6 @@
 package fr.ece.security_service.configs;
 
+import fr.ece.security_service.integration.keycloak.SessionUnavailableException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.time.Instant;
@@ -108,6 +109,14 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ApiErrorResponse> handleNotFound(
       NoResourceFoundException exception, HttpServletRequest request) {
     return build(HttpStatus.NOT_FOUND, "NOT_FOUND", "Ressource introuvable", request);
+  }
+
+  @ExceptionHandler(SessionUnavailableException.class)
+  public ResponseEntity<ApiErrorResponse> handleSessionUnavailable(
+      SessionUnavailableException exception, HttpServletRequest request) {
+    LOG.warn("Dependance indisponible pour l'operation de session: {}", exception.getMessage());
+    return build(
+        HttpStatus.SERVICE_UNAVAILABLE, "SERVICE_UNAVAILABLE", "Dependance indisponible", request);
   }
 
   @ExceptionHandler(Exception.class)

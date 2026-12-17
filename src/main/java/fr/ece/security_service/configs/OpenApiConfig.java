@@ -91,6 +91,10 @@ public class OpenApiConfig {
                               responses.addApiResponse(
                                   "409", error("Conflit : ressource deja existante"));
                             }
+                            if (path.startsWith("/api/v1/security/sessions")) {
+                              responses.addApiResponse(
+                                  "503", error("Dependance (Keycloak) indisponible"));
+                            }
                           }));
     };
   }
