@@ -13,6 +13,7 @@ import fr.ece.security_service.audit.repository.SecurityChangeAuditRepository;
 import fr.ece.security_service.audit.services.AuditService;
 import fr.ece.security_service.common.dtos.response.PagedResponse;
 import fr.ece.security_service.configs.CorrelationIdFilter;
+import fr.ece.security_service.enums.Decision;
 import java.time.Clock;
 import java.util.List;
 import java.util.Objects;
@@ -130,6 +131,13 @@ public class AuditServiceProvider implements AuditService {
     List<AuthorizationDecisionAuditResponse> content =
         result.getContent().stream().map(decisionMapper::toResponse).toList();
     return toPagedResponse(result, content);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public long countDecisions(Decision decision) {
+    Objects.requireNonNull(decision, "decision");
+    return decisionRepository.countByDecision(decision);
   }
 
   private Pageable pageable(int page, int size, String sortProperty) {

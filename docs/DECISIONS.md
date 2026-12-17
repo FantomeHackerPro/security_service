@@ -3,7 +3,7 @@
 > Journal vivant. Statuts : **PROPOSITION** (a valider par le responsable) — **ACTE** (validee, opposable) — **REJETE** — **SUPERSEDE**. Une decision en PROPOSITION ne peut pas etre codee : attendre la validation.
 > Rappel (§6 du prompt) : **ne pas trancher seul**. Chaque entree = question, options, recommandation, compromis, statut.
 
-Derniere mise a jour : 2026-12-18 (Etape 0, increments S0, S1, S2, S3, S4, S5, S6, S7, S8, S9).
+Derniere mise a jour : 2026-12-18 (Etape 0, increments S0, S1, S2, S3, S4, S5, S6, S7, S8, S9, S10).
 
 ---
 
@@ -252,6 +252,13 @@ Format : question / options / recommandation / compromis / statut.
 - **Options ecartees** : (2) retourner une liste vide en cas d'indisponibilite (ambigu, viole la lisibilite « vide ≠ indisponible ») ; (3) cache local des sessions (donnee d'autorite => risque d'affichage obsolete, contraire a `SEC-R03`).
 - **Compromis** : disponibilite dependante de Keycloak Admin (assume, `SEC-NF-003`/fail-closed) ; en echange, aucune decision de securite n'est prise sur une donnee de session perimee.
 
+### DEC-S10-01 — Indicateurs agreges de securite (SEC-C01, SEC-NF-006)
+- **Question** : comment exposer un instantane de la posture de securite (volumes de gouvernance et repartition des decisions) sans introduire de nouvelle table, de moteur ni de lecture transverse des repositories ?
+- **Statut** : ACTE (valide le 2026-12-18) — option **1** retenue : **agregation en lecture seule via les interfaces `Service` des modules, sans persistance propre**.
+- **Decision** : `GET /api/v1/security/indicators` renvoie un instantane en lecture seule (`SecurityIndicatorsResponse`) : comptages par etat de `permissions`/`roles`/`assignments` et par etat des `policies`, plus la repartition `ALLOW`/`DENY` des decisions journalisees. Le provider agrege **exclusivement** via les interfaces `Service` de chaque module (`permission`, `role`, `assignment`, `policy`, `audit`) — **jamais** leurs repositories (`R5`) — et n'introduit **aucune entite, migration ni repository** (`indicator/` = package sans `entities/` ni `repository/`). Les volumes reutilisent la pagination bornee existante (page de taille 1, `R9`) sans charger ni exposer les lignes ; le comptage des decisions reutilise l'audit existant (`AuditService.countDecisions(Decision)`, ajoute pour l'occasion). Acces **non anonyme** reserve a l'autorite transverse `security.audit.read` (`@PreAuthorize`, `R31`/`SEC-R08`). Aucune donnee sensible (ni acteur, ni secret, ni token, `R33`). Realise le volet « dashboard/indicateurs de securite » de `SEC-C01` (Could, traite apres stabilite des Must/Should) et sert `SEC-NF-006` (indicateurs de refus).
+- **Options ecartees** : (2) compter via des requetes JPQL `count` exposees par chaque module (elargirait inutilement le contrat des `Service` existants ; la pagination bornee suffit au volume MVP) ; (3) agreger directement dans un nouveau repository transverse d'`indicator` (violerait `R5` et `R1`).
+- **Compromis** : simplicite et alignement strict sur `R5`/`R1` (aucune persistance, aucun contrat de module elargi) ; en echange, plusieurs comptages bornes sont executes a la demande (cout acceptable au volume MVP, non cache conformement a `OPEN-SEC-06`).
+
 ---
 
 ## D. Contradictions ouvertes (rappel `INDEX.md` §7)
@@ -449,3 +456,16 @@ Format : question / options / recommandation / compromis / statut.
   - **Test du client isolable hors contexte Spring** : le provider expose un constructeur package-private `(RestClient, KeycloakAdminProperties, Clock)` permettant d'injecter un `RestClient` construit sur un `WireMockServer`, sans demarrer l'application (un test sur le constructeur `@Autowired` provoquait un `HttpTimeoutException`).
   - **Contrat Keycloak Admin** : le realm doit exposer un client technique habilite `manage-users` (voir `security.keycloak.admin.*`) ; sans `token-uri`/`client-id`/`client-secret`, le service **refuse** (`503`) plutot que de tenter un appel non authentifie.
 - **En attente** : provisionnement du client technique Keycloak Admin cote realm (audience/habilitation `manage-users`) ; contrat Identity (`DEC-ALIGN-01` complet, `C2`, `C3`) ; validation en lot (`DEC-ARB-01/03/05/06`) ; `OPEN-SEC-10` (interface admin, non bloquant).
+
+### S10 — `indicator` : indicateurs agreges de securite (2026-12-18)
+- **Statut** : REALISE — `mvnw clean verify` vert (**223 tests**, 0 echec, 0 ignore, Spotless OK, JaCoCo OK) ; Flyway **v9** inchange (aucune migration S10), `ddl-auto=validate` OK.
+- **Exigence** : `SEC-C01` (Could) « Dashboard/indicateurs de securite » ; sert `SEC-NF-006` (observabilite : indicateurs de refus/erreurs) ; regles `R1`, `R4`, `R5`, `R6`, `R9`, `R31`, `R33`, `R44`, `R45`.
+- **Livre (module `indicator`)** : `dtos/response/SecurityIndicatorsResponse` (`record` : `StateCounts`/`PolicyStateCounts`/`DecisionCounts`), `services/SecurityIndicatorService` (interface), `services/providers/SecurityIndicatorServiceProvider` (agregation via les interfaces `Service` de `permission`/`role`/`assignment`/`policy`/`audit`, `R5`), `controllers/api/SecurityIndicatorRestController` (`GET /api/v1/security/indicators`, `@PreAuthorize("hasAuthority('security.audit.read')")`).
+- **Livre (transverse)** : `audit` — `AuthorizationDecisionAuditRepository.countByDecision` + `AuditService.countDecisions(Decision)` (+Provider, `@Transactional(readOnly = true)`) pour la repartition `ALLOW`/`DENY`. `OpenApiConfig` documente automatiquement 400/401/403 sur le nouveau chemin (reponses standard appliquees a chaque operation, `R11`).
+- **Livre (tests)** : `SecurityIndicatorServiceProviderTest` (2, Mockito : agregation des comptages par les interfaces `Service`, zeros sans donnees), `SecurityIndicatorIntegrationTest` (3, Testcontainers : lecture pour `security.audit.read` avec comptage reel, `401` sans token, `403` sans autorite).
+- **Decision S10 retenue (validee par le responsable le 2026-12-18, option recommandee)** :
+  - **`DEC-S10-01` (agregation)** : **ACTE option 1** — instantane en lecture seule agrege via les interfaces `Service` des modules, **sans persistance propre** (aucune entite, migration ni repository), acces reserve a `security.audit.read`.
+- **Constats techniques a l'implementation** (outillage, non fonctionnels, reversibles) :
+  - **Comptage borne** : les volumes sont obtenus par la pagination existante avec une page de taille 1 (`totalElements()`), ce qui evite d'introduire des methodes `count` dans le contrat des modules (`R5`) tout en ne chargeant aucune ligne.
+  - **Sans migration** : `indicator/` ne porte ni `entities/` ni `repository/`, conforme `R1`/`R2` ; aucun changement de schema (Flyway reste en v9).
+- **En attente** : `SEC-C01` (Could) reste un indicateur de demonstration locale — perimetre limité a la posture interne (gouvernance + decisions), sans dashboard graphique ni export ; contrat Identity (`DEC-ALIGN-01` complet, `C2`, `C3`) ; `OPEN-SEC-10` (interface admin, non bloquant).
