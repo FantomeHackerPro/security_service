@@ -5,7 +5,7 @@ import fr.ece.security_service.enums.ScopeType;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Vue d'une ligne d'audit de decision (SEC-F-015). Aucun secret n'y figure (R33). */
+/** Vue d'une ligne d'audit de decision. Aucun secret n'y figure. */
 public record AuthorizationDecisionAuditResponse(
     UUID id,
     String decisionId,

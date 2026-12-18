@@ -7,13 +7,12 @@ import jakarta.validation.constraints.Size;
 import java.util.Map;
 
 /**
- * Demande de decision d'autorisation (SEC-F-006, PRD §9.1). Le service appelant (`clientService`)
- * n'est volontairement pas un champ du corps : il est derive du JWT valide (R18, `OPEN-SEC-07`). Le
- * contexte est minimal et fiable : aucun attribut non necessaire a la decision.
+ * Demande de decision d'autorisation. Le service appelant est derive du JWT valide, jamais du corps
+ * de la requete. Le contexte est minimal et fiable: aucun attribut non necessaire a la decision.
  */
 @Schema(
     description =
-        "Demande de decision d'autorisation (PRD §9.1). Le service appelant est derive du JWT,"
+        "Demande de decision d'autorisation. Le service appelant est derive du JWT,"
             + " jamais du corps.")
 public record AuthorizationDecisionRequest(
     @Schema(

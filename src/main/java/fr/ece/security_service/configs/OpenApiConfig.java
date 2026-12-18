@@ -20,10 +20,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Documentation d'API generee (R11, SEC-F-024, AT-SEC-015) : metadonnees, schema d'authentification
- * Bearer JWT, schema d'erreur unique (R13) et reponses d'erreur standard documentees sur chaque
- * operation. Le contrat OpenAPI est publie sur {@code /v3/api-docs} et testable (DEC-S7-01 non
- * concerne).
+ * Documentation d'API generee: metadonnees, schema d'authentification Bearer JWT, schema d'erreur
+ * unique et reponses d'erreur standard documentees sur chaque operation. Le contrat OpenAPI est
+ * publie sur {@code /v3/api-docs}.
  */
 @Configuration
 public class OpenApiConfig {
@@ -33,7 +32,7 @@ public class OpenApiConfig {
   private static final String ERROR_REF = "#/components/schemas/" + ERROR_SCHEMA;
   private static final String JSON = "application/json";
 
-  /** Chemins de creation d'une ressource a code unique : une seconde creation entre en conflit. */
+  /** Chemins de creation d'une ressource a code unique: une seconde creation entre en conflit. */
   private static final Set<String> CREATE_PATHS =
       Set.of("/api/v1/permissions", "/api/v1/roles", "/api/v1/policies");
 
@@ -59,9 +58,9 @@ public class OpenApiConfig {
   }
 
   /**
-   * Ajoute a chaque operation les reponses d'erreur standard du service (R13, R15) : 400 (requete
-   * invalide), 401 (authentification requise), 403 (acces refuse), 404 (ressource introuvable pour
-   * les chemins parametres) et 409 (conflit sur les creations a code unique).
+   * Ajoute a chaque operation les reponses d'erreur standard du service: 400 (requete invalide),
+   * 401 (authentification requise), 403 (acces refuse), 404 (ressource introuvable pour les chemins
+   * parametres) et 409 (conflit sur les creations a code unique).
    */
   @Bean
   OpenApiCustomizer securityServiceErrorResponses() {
@@ -91,6 +90,10 @@ public class OpenApiConfig {
                             if (method == HttpMethod.POST && CREATE_PATHS.contains(path)) {
                               responses.addApiResponse(
                                   "409", error("Conflit : ressource deja existante"));
+                            }
+                            if (path.startsWith("/api/v1/security/sessions")) {
+                              responses.addApiResponse(
+                                  "503", error("Dependance (Keycloak) indisponible"));
                             }
                           }));
     };

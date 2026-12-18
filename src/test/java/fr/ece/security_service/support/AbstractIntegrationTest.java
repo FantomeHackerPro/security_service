@@ -8,10 +8,10 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * Base des tests d'integration : PostgreSQL reel via Testcontainers (R45), jamais de base en
- * memoire. Conteneur demarre une seule fois pour tout le JVM (mode « singleton » preconise par
- * Testcontainers) : le champ n'est volontairement pas annote {@code @Container} afin que le cycle
- * de vie du conteneur ne soit pas lie a celui d'une classe de test, ce qui permet a Spring de
+ * Base des tests d'integration: PostgreSQL reel via Testcontainers, jamais de base en memoire.
+ * Conteneur demarre une seule fois pour tout le JVM (mode « singleton » preconise par
+ * Testcontainers): le champ n'est volontairement pas annote {@code @Container} afin que le cycle de
+ * vie du conteneur ne soit pas lie a celui d'une classe de test, ce qui permet a Spring de
  * reutiliser le meme contexte applicatif entre classes sans pointer vers un conteneur arrete. Ryuk
  * supprime le conteneur a la fin du JVM. Les tests sont ignores si Docker est indisponible dans
  * l'environnement.

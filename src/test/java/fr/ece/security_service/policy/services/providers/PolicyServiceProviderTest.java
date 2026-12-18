@@ -40,7 +40,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import tools.jackson.databind.ObjectMapper;
 
-/** Tests unitaires de l'administration des politiques (SEC-F-020, SEC-F-019, R9, R16, R21). */
+/** Tests unitaires de l'administration des politiques. */
 @ExtendWith(MockitoExtension.class)
 class PolicyServiceProviderTest {
 

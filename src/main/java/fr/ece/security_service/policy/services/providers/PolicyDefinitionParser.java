@@ -11,11 +11,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Lit et valide la definition d'une politique (DEC-S8-01). La definition est un JSON typé {@code {
- * schemaVersion, effect, actions[], conditions[] }} ; {@code schemaVersion} doit valoir {@code 1}.
- * La validation est appliquee a l'ecriture (creation/modification) : toute definition non vide
- * invalide leve {@link InvalidRequestException} (400). Une definition nulle ou vide est autorisee
- * et rend la politique <b>inerte</b> (aucune restriction).
+ * Lit et valide la definition d'une politique. La definition est un JSON typé {@code {
+ * schemaVersion, effect, actions[], conditions[] }}; {@code schemaVersion} doit valoir {@code 1}.
+ * La validation est appliquee a l'ecriture (creation/modification): toute definition non vide
+ * invalide leve {@link InvalidRequestException}. Une definition nulle ou vide est autorisee et rend
+ * la politique <b>inerte</b> (aucune restriction).
  */
 @Component
 public class PolicyDefinitionParser {
@@ -35,7 +35,7 @@ public class PolicyDefinitionParser {
   }
 
   /**
-   * Valide une definition a l'ecriture (creation/modification) : echoue en 400 si elle est non vide
+   * Valide une definition a l'ecriture (creation/modification): echoue en 400 si elle est non vide
    * et invalide. Aucune regle n'est conservee par cet appel.
    */
   public void validate(String definition) {

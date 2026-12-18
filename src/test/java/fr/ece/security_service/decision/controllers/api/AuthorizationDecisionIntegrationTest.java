@@ -33,9 +33,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
- * Tests d'integration du module decision (SEC-F-006, SEC-F-007, SEC-F-017, SEC-F-021, SEC-F-022 ;
- * AT-SEC-002/003/004/009/010/012) : persistance et droits reels (Testcontainers), determinisme,
- * fail-closed, portee, autorisation et audit des decisions.
+ * Tests d'integration du module decision : persistance et droits reels (Testcontainers),
+ * determinisme, fail-closed, portee, autorisation et audit des decisions.
  */
 @AutoConfigureMockMvc
 class AuthorizationDecisionIntegrationTest extends AbstractIntegrationTest {
@@ -112,9 +111,8 @@ class AuthorizationDecisionIntegrationTest extends AbstractIntegrationTest {
 
   @Test
   void failClosedForSensitiveActionWithoutIdentity() throws Exception {
-    // Action sensible (CRITICAL) : le statut du compte doit etre confirme par Identity. Le contrat
-    // etant absent (OPEN-SEC-03/DEC-ALIGN-01), le verificateur est fail-closed : DENY, jamais ALLOW
-    // (AT-SEC-010, SEC-NF-003).
+    // Action sensible (CRITICAL): le statut du compte doit etre confirme par Identity. Le contrat
+    // etant absent, le verificateur est fail-closed : DENY, jamais ALLOW.
     String actor = "actor-" + UUID.randomUUID();
     bootstrapActor(actor, "security.role.manage");
 

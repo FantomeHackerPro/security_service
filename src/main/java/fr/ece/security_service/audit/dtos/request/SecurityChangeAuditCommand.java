@@ -6,10 +6,9 @@ import fr.ece.security_service.enums.ScopeType;
 import java.util.Map;
 
 /**
- * Commande interne de journalisation d'un changement de droits (SEC-F-014). Emise par les modules
- * de gestion (role, permission, assignment, policy) ; jamais exposee en HTTP. {@code beforeState}/
- * {@code afterState} sont des maps de champs metier ; leur expurgation est assuree par le service
- * d'audit (R33).
+ * Commande interne de journalisation d'un changement de droits. Emise par les modules de gestion
+ * (role, permission, assignment, policy); jamais exposee en HTTP. {@code beforeState}/ {@code
+ * afterState} sont des maps de champs metier; leur expurgation est assuree par le service d'audit.
  */
 public record SecurityChangeAuditCommand(
     ChangeType changeType,

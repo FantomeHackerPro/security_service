@@ -24,17 +24,46 @@ security:
   jwt:
     issuer-uri: ${SECURITY_JWT_ISSUER_URI:}
     jwk-set-uri: ${SECURITY_JWT_JWK_SET_URI:}
-    audiences: []
+    # Audience dédiée du service (à valider côté realm Keycloak).
+    audiences: ${SECURITY_JWT_AUDIENCES:}
+    # Tolérance d'horloge pour exp/nbf.
+    clock-skew: ${SECURITY_JWT_CLOCK_SKEW:PT30S}
+    # Claim JWT listant les codes de permission (ex. security.role.read) mappés en autorités.
+    permissions-claim: ${SECURITY_JWT_PERMISSIONS_CLAIM:permissions}
   decision:
-    # OPEN-SEC-07 : le client appelant est derive du JWT (claim `azp`, repli `client_id`).
-    # OPEN-SEC-03 : statut du compte transmis par claim ; confirme via Identity pour les actions sensibles.
+    # Le client appelant est dérivé du JWT (claim `azp`, repli `client_id`).
+    # Statut du compte transmis par claim; confirmé via Identity pour les actions sensibles.
     client-service-claim: ${SECURITY_DECISION_CLIENT_SERVICE_CLAIM:azp}
     account-status-claim: ${SECURITY_DECISION_ACCOUNT_STATUS_CLAIM:account_status}
+  keycloak:
+    admin:
+      # API Admin Keycloak (sessions de l'utilisateur). Sans token-uri/client-id/client-secret,
+      # l'acces aux sessions est indisponible (refus explicite 503, jamais d'autorisation).
+      base-url: ${KEYCLOAK_ADMIN_BASE_URL:http://localhost:8080}
+      token-uri: ${KEYCLOAK_TOKEN_URI:}
+      realm: ${KEYCLOAK_ADMIN_REALM:aspen}
+      client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:}
+      client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:}
+      connect-timeout: ${KEYCLOAK_ADMIN_CONNECT_TIMEOUT:PT2S}
+      read-timeout: ${KEYCLOAK_ADMIN_READ_TIMEOUT:PT5S}
   audit:
     retention:
-      # OPEN-SEC-08 (option 2) : duree provisoire par type, parametrable par profil.
+      # Durée de conservation par type de journal, paramétrable par profil.
       change-audit-days: ${SECURITY_AUDIT_CHANGE_RETENTION_DAYS:1095}
       decision-audit-days: ${SECURITY_AUDIT_DECISION_RETENTION_DAYS:365}
+  integrations:
+    identity:
+      # Republication des permissions (claim JWT) chez Identity Service, best-effort après commit.
+      base-url: ${IDENTITY_SERVICE_URL:http://localhost:8080}
+      token-uri: ${KEYCLOAK_TOKEN_URI:}
+      client-id: ${IDENTITY_PERMISSIONS_CLIENT_ID:}
+      client-secret: ${IDENTITY_PERMISSIONS_CLIENT_SECRET:}
+      connect-timeout: ${IDENTITY_CONNECT_TIMEOUT:PT2S}
+      read-timeout: ${IDENTITY_READ_TIMEOUT:PT5S}
+      account-status:
+        # Vérification réelle du statut de compte (GET /api/v1/internal/subjects/{sub}/status)
+        # pour les décisions sensibles ; false = repli fail-closed (toujours DENY).
+        enabled: ${IDENTITY_ACCOUNT_STATUS_ENABLED:false}
 
 server:
   port: ${SERVER_PORT:8081}
@@ -52,5 +81,8 @@ management:
         enabled: true
 
 logging:
-  pattern:
-    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"
+  # Logs structurés JSON: le MDC (correlationId) est inclus automatiquement.
+  # Ne jamais journaliser de secret ni de token (vérifié par JwtLoggingTest).
+  structured:
+    format:
+      console: ${LOGGING_STRUCTURED_FORMAT:logstash}

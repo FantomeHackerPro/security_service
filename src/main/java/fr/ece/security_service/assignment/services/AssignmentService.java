@@ -9,22 +9,20 @@ import fr.ece.security_service.enums.ScopeType;
 import java.util.UUID;
 
 /**
- * Contrat du module assignment (SEC-F-004, SEC-F-005, SEC-F-013, SEC-F-016, SEC-F-018). Les
- * mutations sont journalisees (SEC-F-014, SEC-NF-008) via l'interface {@code AuditService} (R5) ;
- * la resolution des roles et de leurs permissions passe par l'interface {@code RoleService} (R5).
- * L'anti-escalade (SEC-F-016) et la protection Owner (SEC-F-010) reposent sur les droits effectifs
- * de l'acteur (regle de sous-ensemble, decision S4).
+ * Contrat du module assignment. Les mutations sont journalisees via l'interface {@code
+ * AuditService}; la resolution des roles et de leurs permissions passe par l'interface {@code
+ * RoleService}. L'anti-escalade et la protection Owner reposent sur les droits effectifs de
+ * l'acteur (regle de sous-ensemble).
  */
 public interface AssignmentService {
 
   /**
-   * Affecte un role (par code) a un acteur dans une portee ; idempotent (R14). Refuse (403) si
-   * l'acteur ne detient pas toutes les permissions du role dans la portee visee (SEC-F-016,
-   * SEC-F-010).
+   * Affecte un role (par code) a un acteur dans une portee; idempotent. Refuse si l'acteur ne
+   * detient pas toutes les permissions du role dans la portee visee.
    */
   AssignmentResponse create(RoleAssignmentCreateRequest request, String actorId);
 
-  /** Liste paginee et bornee, filtrable (R9). */
+  /** Liste paginee et bornee, filtrable. */
   PagedResponse<AssignmentResponse> findAll(
       int page,
       int size,
@@ -33,16 +31,24 @@ public interface AssignmentService {
       String scopeId,
       AssignmentState state);
 
-  /** Consulte une affectation ; ressource inconnue -> 404 (R15). */
+  /** Consulte une affectation; ressource inconnue -> 404. */
   AssignmentResponse findById(UUID id);
 
   /**
-   * Active ou desactive une affectation (R21) ; journalise le changement d'etat. Refuse (403) si
-   * l'acteur ne detient pas les permissions du role (protection Owner, SEC-F-010).
+   * Active ou desactive une affectation; journalise le changement d'etat. Refuse si l'acteur ne
+   * detient pas les permissions du role (protection Owner).
    */
   AssignmentResponse changeState(UUID id, AssignmentState state, String actorId);
 
-  /** Droits effectifs d'un acteur dans une portee (roles + permissions, SEC-F-013). */
+  /** Droits effectifs d'un acteur dans une portee (roles + permissions). */
   SubjectEffectiveRightsResponse effectiveRights(
       String subjectId, ScopeType scopeType, String scopeId);
+
+  /**
+   * Identifiants des sujets ayant au moins une affectation active du role donne (toutes portees).
+   */
+  java.util.List<String> findActiveSubjectIdsByRoleId(UUID roleId);
+
+  /** Identifiants distincts des sujets ayant au moins une affectation active (toutes portees). */
+  java.util.List<String> findAllActiveSubjectIds();
 }

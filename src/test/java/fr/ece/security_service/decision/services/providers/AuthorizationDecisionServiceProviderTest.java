@@ -45,8 +45,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.MDC;
 
 /**
- * Tests unitaires du module de decision (SEC-F-006, SEC-F-007, SEC-F-017, SEC-F-021) :
- * determinisme, fail-closed, coherence de portee et tracabilite. Dependances mockees (R5).
+ * Tests unitaires du module de decision: determinisme, fail-closed, coherence de portee et
+ * tracabilite. Dependances mockees.
  */
 @ExtendWith(MockitoExtension.class)
 class AuthorizationDecisionServiceProviderTest {

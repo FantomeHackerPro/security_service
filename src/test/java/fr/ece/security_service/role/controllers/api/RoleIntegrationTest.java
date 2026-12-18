@@ -26,9 +26,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Tests d'integration du module role (SEC-F-001, SEC-F-003, R14, R15, R21) : persistance reelle
- * (Testcontainers), exposition controlee, association role-permission idempotente, journalisation
- * d'audit et codes d'erreur.
+ * Tests d'integration du module role: persistance reelle (Testcontainers), exposition controlee,
+ * association role-permission idempotente, journalisation d'audit et codes d'erreur.
  */
 @AutoConfigureMockMvc
 class RoleIntegrationTest extends AbstractIntegrationTest {
@@ -119,7 +118,7 @@ class RoleIntegrationTest extends AbstractIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.permissionCodes[0]").value("project.read"));
 
-    // Deuxieme affectation : idempotente (R14), toujours une seule occurrence.
+    // Deuxieme affectation: idempotente, toujours une seule occurrence.
     mockMvc
         .perform(
             post("/api/v1/roles/{id}/permissions", id)
@@ -136,7 +135,7 @@ class RoleIntegrationTest extends AbstractIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.permissionCodes.length()").value(0));
 
-    // Deuxieme revocation : idempotente (R14).
+    // Deuxieme revocation : idempotente.
     mockMvc
         .perform(
             delete("/api/v1/roles/{id}/permissions/{code}", id, "project.read")

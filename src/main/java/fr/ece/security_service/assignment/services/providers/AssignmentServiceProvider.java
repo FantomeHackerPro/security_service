@@ -38,13 +38,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Implementation de la gestion des affectations (SEC-F-004, SEC-F-005, SEC-F-013, SEC-F-016,
- * SEC-F-018). Transactions courtes (R7) ; lecture bornee (R9) ; aucune suppression physique (R21) ;
- * chaque mutation est journalisee via l'interface {@code AuditService} (R5, SEC-F-014). Le role et
- * ses permissions sont resolus via l'interface {@code RoleService} (R5). Anti-escalade (SEC-F-016)
- * et protection Owner (SEC-F-010) : un acteur ne peut affecter/retirer une affectation que si
- * toutes les permissions du role sont incluses dans ses droits effectifs a la portee visee
- * (decision S4).
+ * Implementation de la gestion des affectations. Transactions courtes ; lecture bornee ; aucune
+ * suppression physique ; chaque mutation est journalisee via l'interface {@code AuditService}. Le
+ * role et ses permissions sont resolus via l'interface {@code RoleService}. Anti-escalade et
+ * protection Owner : un acteur ne peut affecter/retirer une affectation que si toutes les
+ * permissions du role sont incluses dans ses droits effectifs a la portee visee.
  */
 @Service
 public class AssignmentServiceProvider implements AssignmentService {
@@ -58,18 +56,21 @@ public class AssignmentServiceProvider implements AssignmentService {
   private final AssignmentMapper mapper;
   private final AuditService auditService;
   private final Clock clock;
+  private final org.springframework.context.ApplicationEventPublisher eventPublisher;
 
   public AssignmentServiceProvider(
       SubjectRoleAssignmentRepository repository,
       RoleService roleService,
       AssignmentMapper mapper,
       AuditService auditService,
-      Clock clock) {
+      Clock clock,
+      org.springframework.context.ApplicationEventPublisher eventPublisher) {
     this.repository = repository;
     this.roleService = roleService;
     this.mapper = mapper;
     this.auditService = auditService;
     this.clock = clock;
+    this.eventPublisher = eventPublisher;
   }
 
   @Override
@@ -84,7 +85,7 @@ public class AssignmentServiceProvider implements AssignmentService {
             .findExisting(request.subjectId(), role.id(), request.scopeType(), scopeId)
             .orElse(null);
     if (existing != null && existing.getState() == AssignmentState.ACTIVE) {
-      // Idempotence (R14, SEC-F-018) : aucun doublon, aucun nouvel audit.
+      // Idempotence: aucun doublon, aucun nouvel audit.
       return mapper.toResponse(existing, role.code());
     }
     Instant now = clock.instant();
@@ -110,6 +111,9 @@ public class AssignmentServiceProvider implements AssignmentService {
     entity.setUpdatedAt(now);
     SubjectRoleAssignment saved = repository.save(entity);
     record(ChangeType.ASSIGNMENT, saved, role.code(), before, stateOf(saved), actorId);
+    eventPublisher.publishEvent(
+        new fr.ece.security_service.integration.identity.events.SubjectPermissionsChangedEvent(
+            request.subjectId()));
     return mapper.toResponse(saved, role.code());
   }
 
@@ -162,6 +166,9 @@ public class AssignmentServiceProvider implements AssignmentService {
     ChangeType changeType =
         state == AssignmentState.INACTIVE ? ChangeType.REVOCATION : ChangeType.ASSIGNMENT;
     record(changeType, saved, role.code(), before, stateOf(saved), actorId);
+    eventPublisher.publishEvent(
+        new fr.ece.security_service.integration.identity.events.SubjectPermissionsChangedEvent(
+            entity.getSubjectId()));
     return mapper.toResponse(saved, role.code());
   }
 
@@ -196,12 +203,25 @@ public class AssignmentServiceProvider implements AssignmentService {
         subjectId, scopeType, normalizedScopeId, roleCodes, permissionCodes);
   }
 
+  @Override
+  @Transactional(readOnly = true)
+  public List<String> findActiveSubjectIdsByRoleId(UUID roleId) {
+    Objects.requireNonNull(roleId, "roleId");
+    return repository.findDistinctSubjectIdsByRoleIdAndState(roleId, AssignmentState.ACTIVE);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<String> findAllActiveSubjectIds() {
+    return repository.findDistinctSubjectIdsByState(AssignmentState.ACTIVE);
+  }
+
   private void assertActorHolds(
       String actorId, ScopeType scopeType, String scopeId, RoleResponse role) {
     Set<String> held = heldPermissionCodes(actorId, scopeType, scopeId);
     List<String> required = roleService.findPermissions(role.id()).permissionCodes();
     if (!held.containsAll(required)) {
-      // Anti-escalade (SEC-F-016) et protection Owner (SEC-F-010) : refus d'un droit non detenu.
+      // Anti-escalade et protection Owner: refus d'un droit non detenu.
       throw new AccessDeniedException(
           "L'acteur ne detient pas toutes les permissions du role " + role.code());
     }
@@ -277,8 +297,8 @@ public class AssignmentServiceProvider implements AssignmentService {
   }
 
   /**
-   * Coherence de la portee (OPEN-SEC-05, R16) : {@code scopeId} nul pour {@code PLATFORM},
-   * obligatoire sinon. Renvoie l'identifiant normalise.
+   * Coherence de la portee: {@code scopeId} nul pour {@code PLATFORM}, obligatoire sinon. Renvoie
+   * l'identifiant normalise.
    */
   private String normalizeScopeId(ScopeType scopeType, String scopeId) {
     Objects.requireNonNull(scopeType, "scopeType");

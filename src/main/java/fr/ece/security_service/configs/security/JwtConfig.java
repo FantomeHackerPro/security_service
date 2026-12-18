@@ -1,27 +1,30 @@
 package fr.ece.security_service.configs.security;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtClaimNames;
-import org.springframework.security.oauth2.jwt.JwtClaimValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtDecoders;
-import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.util.StringUtils;
 
 /**
- * Decodeur JWT du Resource Server (R29). La signature est verifiee via le jeu de cles ; les
- * validations locales couvrent l'horodatage ({@code exp}/{@code nbf}), l'emetteur ({@code iss}
- * lorsque configure) et les audiences ({@code aud} lorsque configurees). Aucun algorithme non signe
- * n'est accepte.
+ * Decodeur JWT du Resource Server. La signature est verifiee via le jeu de cles JWKS (mis en cache
+ * par le client JOSE sous-jacent, renouvele par rotation de cles); les validations locales couvrent
+ * l'horodatage ({@code exp}/{@code nbf} avec tolerance d'horloge configurable), l'emetteur ({@code
+ * iss} exact, obligatoire) et les audiences ({@code aud} obligatoire, tolere en chaine simple ou
+ * liste). Aucun algorithme non signe n'est accepte et un token etranger au realm (ex. Google) est
+ * rejete par l'emetteur strict.
  */
 @Configuration
 @EnableConfigurationProperties(JwtProperties.class)
@@ -32,35 +35,70 @@ public class JwtConfig {
     String issuerUri = properties.issuerUri();
     String jwkSetUri = properties.jwkSetUri();
 
+    if (!StringUtils.hasText(issuerUri)) {
+      throw new IllegalStateException(
+          "Configuration JWT incomplete : security.jwt.issuer-uri est obligatoire");
+    }
+    List<String> expectedAudiences =
+        properties.audiences().stream().filter(StringUtils::hasText).toList();
+    if (expectedAudiences.isEmpty()) {
+      throw new IllegalStateException(
+          "Configuration JWT incomplete : security.jwt.audiences ne peut pas etre vide");
+    }
+
     NimbusJwtDecoder decoder;
     if (StringUtils.hasText(jwkSetUri)) {
       decoder = NimbusJwtDecoder.withJwkSetUri(jwkSetUri).build();
-    } else if (StringUtils.hasText(issuerUri)) {
-      decoder = (NimbusJwtDecoder) JwtDecoders.fromIssuerLocation(issuerUri);
     } else {
-      throw new IllegalStateException(
-          "Configuration JWT absente : renseigner security.jwt.issuer-uri ou"
-              + " security.jwt.jwk-set-uri");
+      decoder = (NimbusJwtDecoder) JwtDecoders.fromIssuerLocation(issuerUri);
     }
 
     List<OAuth2TokenValidator<Jwt>> validators = new ArrayList<>();
-    validators.add(
-        StringUtils.hasText(issuerUri)
-            ? JwtValidators.createDefaultWithIssuer(issuerUri)
-            : JwtValidators.createDefault());
-
-    List<String> expectedAudiences =
-        properties.audiences() == null
-            ? List.of()
-            : properties.audiences().stream().filter(StringUtils::hasText).toList();
-    if (!expectedAudiences.isEmpty()) {
-      validators.add(
-          new JwtClaimValidator<List<String>>(
-              JwtClaimNames.AUD,
-              audience -> audience != null && !Collections.disjoint(audience, expectedAudiences)));
-    }
+    validators.add(new JwtTimestampValidator(properties.clockSkew()));
+    validators.add(issuerValidator(issuerUri));
+    validators.add(audienceValidator(expectedAudiences));
 
     decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(validators));
     return decoder;
+  }
+
+  /**
+   * Convertisseur JWT vers l'authentification : autorites standard ({@code scope}/{@code scp}) et
+   * codes du claim {@code permissions} comme autorites. Les roles du realm Keycloak ne sont pas
+   * convertis.
+   */
+  @Bean
+  JwtAuthenticationConverter jwtAuthenticationConverter(JwtProperties properties) {
+    JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+    converter.setJwtGrantedAuthoritiesConverter(
+        new JwtPermissionsAuthoritiesConverter(properties.permissionsClaim()));
+    return converter;
+  }
+
+  private static OAuth2TokenValidator<Jwt> issuerValidator(String issuerUri) {
+    return jwt ->
+        jwt.getIssuer() != null && issuerUri.equals(jwt.getIssuer().toString())
+            ? OAuth2TokenValidatorResult.success()
+            : OAuth2TokenValidatorResult.failure(
+                new OAuth2Error("invalid_token", "Emetteur JWT invalide", null));
+  }
+
+  /** Tolere {@code aud} en chaine simple ou en liste. */
+  private static OAuth2TokenValidator<Jwt> audienceValidator(List<String> expectedAudiences) {
+    return jwt -> {
+      Object claim = jwt.getClaim(JwtClaimNames.AUD);
+      boolean match =
+          claim instanceof String single
+              ? expectedAudiences.contains(single)
+              : claim instanceof List<?> list
+                  && list.stream()
+                      .filter(String.class::isInstance)
+                      .map(String.class::cast)
+                      .anyMatch(expectedAudiences::contains);
+      return match
+          ? OAuth2TokenValidatorResult.success()
+          : OAuth2TokenValidatorResult.failure(
+              new OAuth2Error("invalid_token", "Audience JWT invalide", null));
+    };
   }
 }

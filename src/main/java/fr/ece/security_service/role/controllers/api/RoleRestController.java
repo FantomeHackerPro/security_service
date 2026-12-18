@@ -32,10 +32,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Administration des roles (SEC-F-001) et de leurs permissions (SEC-F-003). Controleur fin :
- * delegue au service, ne manipule que des DTO (R4). Lecture reservee a {@code security.role.read},
- * ecriture a {@code security.role.manage} (R31). L'acteur auteur est derive du JWT valide, jamais
- * du corps (R18).
+ * Administration des roles et de leurs permissions. Controleur fin: delegue au service, ne manipule
+ * que des DTO. Lecture reservee a {@code security.role.read}, ecriture a {@code
+ * security.role.manage}. L'acteur auteur est derive du JWT valide, jamais du corps.
  */
 @RestController
 @RequestMapping("/api/v1/roles")

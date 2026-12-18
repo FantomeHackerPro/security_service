@@ -6,8 +6,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 /**
- * Conversion entite -> DTO de reponse pour les affectations (SEC-F-004). Le code du role est resolu
- * par le provider (R5) et fourni en second argument.
+ * Conversion entite -> DTO de reponse pour les affectations. Le code du role est resolu par le
+ * provider et fourni en second argument.
  */
 @Mapper(componentModel = "spring")
 public interface AssignmentMapper {

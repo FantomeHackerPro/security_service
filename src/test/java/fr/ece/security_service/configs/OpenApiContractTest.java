@@ -13,8 +13,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Verifie le contrat OpenAPI publie (SEC-F-024, AT-SEC-015, R11) : toutes les routes attendues, les
- * schemas de decision et d'erreur, et les reponses d'erreur standard sur chaque operation.
+ * Verifie le contrat OpenAPI publie: toutes les routes attendues, les schemas de decision et
+ * d'erreur, et les reponses d'erreur standard sur chaque operation.
  */
 @AutoConfigureMockMvc
 class OpenApiContractTest extends AbstractIntegrationTest {

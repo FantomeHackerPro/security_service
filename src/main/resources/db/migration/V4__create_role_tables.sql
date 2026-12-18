@@ -1,7 +1,6 @@
--- S3 (role) : roles ASPEN et association role ↔ permission (SEC-F-001, SEC-F-003, PRD §14).
--- Prefixe de table `security_` confirme (C9). Aucune suppression physique (R21) : etat ACTIVE/INACTIVE.
--- La portee eventuelle du role (PRD §14) est differee a l'arbitrage du modele de portees (OPEN-SEC-05).
--- Une migration par evolution, jamais reecrite (R22).
+-- Roles ASPEN et association role <-> permission.
+-- Prefixe de table `security_`. Aucune suppression physique: etat ACTIVE/INACTIVE.
+-- Une migration par evolution, jamais reecrite.
 
 CREATE TABLE security_role (
   id          UUID         NOT NULL,

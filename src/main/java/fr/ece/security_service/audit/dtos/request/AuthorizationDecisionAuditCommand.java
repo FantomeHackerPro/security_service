@@ -4,8 +4,8 @@ import fr.ece.security_service.enums.Decision;
 import fr.ece.security_service.enums.ScopeType;
 
 /**
- * Commande interne de journalisation d'une decision d'autorisation (SEC-F-015). Emise par le module
- * de decision ; jamais exposee en HTTP. Aucun token, en-tete ni payload complet n'y transite (R33).
+ * Commande interne de journalisation d'une decision d'autorisation. Emise par le module de
+ * decision; jamais exposee en HTTP. Aucun token, en-tete ni payload complet n'y transite.
  */
 public record AuthorizationDecisionAuditCommand(
     String decisionId,

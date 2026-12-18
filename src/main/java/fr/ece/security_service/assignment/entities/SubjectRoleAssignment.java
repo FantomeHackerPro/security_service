@@ -16,12 +16,11 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Affectation d'un role a un acteur dans une portee (SEC-F-004, SEC-F-005, PRD §14). L'acteur et la
- * portee sont des references logiques externes (aucune FK, AGENTS.md §1) ; seul le role est
- * reference par {@code role_id} (FK locale). Une affectation porte une **portee unique** (decision
- * S4, `OPEN-SEC-05`) : {@code scopeId} est nul pour {@link ScopeType#PLATFORM}, obligatoire sinon.
- * Aucune suppression physique (R21) : {@link AssignmentState}. L'unicite (acteur, role, portee)
- * garantit l'idempotence (R14, SEC-F-018).
+ * Affectation d'un role a un acteur dans une portee. L'acteur et la portee sont des references
+ * logiques externes (aucune FK, AGENTS.md); seul le role est reference par {@code role_id} (FK
+ * locale). Une affectation porte une **portee unique** : {@code scopeId} est nul pour {@link
+ * ScopeType#PLATFORM}, obligatoire sinon. Aucune suppression physique: {@link AssignmentState}.
+ * L'unicite (acteur, role, portee) garantit l'idempotence.
  */
 @Entity
 @Table(name = "security_subject_role_assignment")

@@ -5,7 +5,7 @@ import fr.ece.security_service.permission.entities.PermissionState;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Vue d'une permission du catalogue (SEC-F-002). */
+/** Vue d'une permission du catalogue. */
 public record PermissionResponse(
     UUID id,
     String code,

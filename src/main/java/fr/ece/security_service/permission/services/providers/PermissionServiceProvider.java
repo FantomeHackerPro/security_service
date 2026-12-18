@@ -32,9 +32,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 /**
- * Implementation du catalogue de permissions (SEC-F-002). Transactions courtes (R7) ; lecture
- * bornee (R9) ; aucune suppression physique (R21) ; toute mutation est journalisee via l'interface
- * {@code AuditService} du module audit (R5, SEC-F-019).
+ * Implementation du catalogue de permissions. Transactions courtes; lecture bornee; aucune
+ * suppression physique; toute mutation est journalisee via l'interface {@code AuditService} du
+ * module audit.
  */
 @Service
 public class PermissionServiceProvider implements PermissionService {

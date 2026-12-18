@@ -2,6 +2,10 @@ security:
   cors:
     allowed-origins: []
   jwt:
-    issuer-uri: ""
+    # Valeurs factices: le décodeur JWT n'est pas solicité par les tests (jwt mocké);
+    # les tests de bout en bout avec Bearer réels surchargent via @DynamicPropertySource.
+    issuer-uri: ${SECURITY_JWT_ISSUER_URI:https://keycloak.test/realms/aspen}
     jwk-set-uri: ${SECURITY_JWT_JWK_SET_URI:http://localhost:9999/realms/aspen/protocol/openid-connect/certs}
-    audiences: []
+    audiences:
+      - ${SECURITY_JWT_AUDIENCES:security-service}
+    clock-skew: ${SECURITY_JWT_CLOCK_SKEW:PT30S}

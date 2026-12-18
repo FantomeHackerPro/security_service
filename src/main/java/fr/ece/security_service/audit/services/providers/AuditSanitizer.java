@@ -7,9 +7,9 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Expurge les etats avant/apres journalises (R33, SEC-F-015) : toute cle evoquant un secret, un
- * jeton ou une autorisation est retiree. Le resultat est un diff JSON minimal, jamais un payload
- * complet. Aucune donnee personnelle superflue ne doit etre passee en entree.
+ * Expurge les etats avant/apres journalises: toute cle evoquant un secret, un jeton ou une
+ * autorisation est retiree. Le resultat est un diff JSON minimal, jamais un payload complet. Aucune
+ * donnee personnelle superflue ne doit etre passee en entree.
  */
 @Component
 public class AuditSanitizer {

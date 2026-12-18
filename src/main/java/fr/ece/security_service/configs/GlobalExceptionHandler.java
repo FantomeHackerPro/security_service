@@ -1,5 +1,6 @@
 package fr.ece.security_service.configs;
 
+import fr.ece.security_service.integration.keycloak.SessionUnavailableException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.time.Instant;
@@ -21,8 +22,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
- * Gestion centralisee des erreurs : traduit les exceptions en reponses JSON selon le schema unique
- * {@link ApiErrorResponse} (R13), sans exposer de detail interne.
+ * Gestion centralisee des erreurs: traduit les exceptions en reponses JSON selon le schema unique
+ * {@link ApiErrorResponse}, sans exposer de detail interne.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -108,6 +109,14 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ApiErrorResponse> handleNotFound(
       NoResourceFoundException exception, HttpServletRequest request) {
     return build(HttpStatus.NOT_FOUND, "NOT_FOUND", "Ressource introuvable", request);
+  }
+
+  @ExceptionHandler(SessionUnavailableException.class)
+  public ResponseEntity<ApiErrorResponse> handleSessionUnavailable(
+      SessionUnavailableException exception, HttpServletRequest request) {
+    LOG.warn("Dependance indisponible pour l'operation de session: {}", exception.getMessage());
+    return build(
+        HttpStatus.SERVICE_UNAVAILABLE, "SERVICE_UNAVAILABLE", "Dependance indisponible", request);
   }
 
   @ExceptionHandler(Exception.class)

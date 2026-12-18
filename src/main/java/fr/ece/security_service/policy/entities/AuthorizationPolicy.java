@@ -16,18 +16,17 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Politique d'autorisation ASPEN (SEC-F-020, PRD §14 « authorization_policy »). Les politiques sont
- * des donnees, jamais un enum faisant autorite (DEC-ARB-02). Le code est l'identifiant fonctionnel
- * stable et unique.
+ * Politique d'autorisation ASPEN (« authorization_policy »). Les politiques sont des donnees,
+ * jamais un enum faisant autorite. Le code est l'identifiant fonctionnel stable et unique.
  *
- * <p>Modele retenu en S6 (DEC-POLICY-01/03) : la regle est stockee de maniere <b>opaque</b> dans
- * {@code definition} (texte/JSON non interprete au MVP) ; seules les metadonnees sont structurees
- * (code, nom, description, etat, priorite, portee). Aucun moteur d'evaluation n'est branche en S6
- * (DEC-POLICY-02) : {@code definition} n'est jamais lue par le module decision.
+ * <p>Modele retenu : la regle est stockee de maniere <b>opaque</b> dans {@code definition}
+ * (texte/JSON non interprete) ; seules les metadonnees sont structurees (code, nom, description,
+ * etat, priorite, portee). Le module decision n'a pas de moteur d'evaluation : {@code definition}
+ * n'est jamais lue par le module decision.
  *
- * <p>Une politique porte une portee unique (OPEN-SEC-05) : {@code scopeId} est nul pour {@code
- * PLATFORM}, obligatoire sinon. Aucune suppression physique (R21) : etat {@link PolicyState}.
- * Aucune FK vers identity_db/project_db (references logiques externes).
+ * <p>Une politique porte une portee unique: {@code scopeId} est nul pour {@code PLATFORM},
+ * obligatoire sinon. Aucune suppression physique: etat {@link PolicyState}. Aucune FK vers
+ * identity_db/project_db (references logiques externes).
  */
 @Entity
 @Table(name = "authorization_policy")
@@ -49,10 +48,7 @@ public class AuthorizationPolicy {
   @Column(name = "description", length = 1024)
   private String description;
 
-  /**
-   * Definition de la regle, opaque au MVP (DEC-POLICY-01) : conservee telle quelle, non
-   * interpretee.
-   */
+  /** Definition de la regle, opaque au MVP: conservee telle quelle, non interpretee. */
   @Column(name = "definition")
   private String definition;
 

@@ -45,10 +45,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 
-/**
- * Tests unitaires des affectations de roles (SEC-F-004, SEC-F-005, SEC-F-010, SEC-F-013, SEC-F-016,
- * SEC-F-018 ; R9, R14).
- */
+/** Tests unitaires des affectations de roles. */
 @ExtendWith(MockitoExtension.class)
 class AssignmentServiceProviderTest {
 
@@ -59,6 +56,7 @@ class AssignmentServiceProviderTest {
   @Mock private RoleService roleService;
   @Mock private AssignmentMapper mapper;
   @Mock private AuditService auditService;
+  @Mock private org.springframework.context.ApplicationEventPublisher eventPublisher;
 
   private AssignmentServiceProvider provider;
 
@@ -66,7 +64,12 @@ class AssignmentServiceProviderTest {
   void setUp() {
     provider =
         new AssignmentServiceProvider(
-            repository, roleService, mapper, auditService, Clock.fixed(NOW, ZoneOffset.UTC));
+            repository,
+            roleService,
+            mapper,
+            auditService,
+            Clock.fixed(NOW, ZoneOffset.UTC),
+            eventPublisher);
   }
 
   @Test

@@ -4,11 +4,13 @@ import fr.ece.security_service.audit.dtos.request.AuthorizationDecisionAuditComm
 import fr.ece.security_service.audit.dtos.request.SecurityChangeAuditCommand;
 import fr.ece.security_service.audit.dtos.response.AuthorizationDecisionAuditResponse;
 import fr.ece.security_service.audit.dtos.response.SecurityChangeAuditResponse;
+import fr.ece.security_service.audit.dtos.response.SecuritySignalResponse;
 import fr.ece.security_service.common.dtos.response.PagedResponse;
+import fr.ece.security_service.enums.Decision;
 
 /**
- * Contrat du module audit (SEC-F-014, SEC-F-015, SEC-NF-008). Les modules metier journalisent via
- * cette interface (R5) ; la consultation est bornee et controlee (R9, PRD §17).
+ * Contrat du module audit. Les modules metier journalisent via cette interface; la consultation est
+ * bornee et controlee.
  */
 public interface AuditService {
 
@@ -23,4 +25,13 @@ public interface AuditService {
 
   /** Audit des decisions, pagine et trie du plus recent au plus ancien. */
   PagedResponse<AuthorizationDecisionAuditResponse> findDecisions(int page, int size);
+
+  /** Nombre de decisions journalisees pour un resultat donne (ALLOW/DENY). */
+  long countDecisions(Decision decision);
+
+  /**
+   * Federation des signaux de securite existants (changements de droits et decisions), fusionnes en
+   * un flux unique trie du plus recent au plus ancien, pagine et borne.
+   */
+  PagedResponse<SecuritySignalResponse> findSignals(int page, int size);
 }

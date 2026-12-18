@@ -13,7 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
-/** Ecrit les reponses 401/403 au format JSON unifie {@link ApiErrorResponse} (R13, R35). */
+/** Ecrit les reponses 401/403 au format JSON unifie {@link ApiErrorResponse}. */
 @Component
 public class SecurityErrorResponseWriter {
 

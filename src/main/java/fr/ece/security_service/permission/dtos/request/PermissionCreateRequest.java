@@ -6,9 +6,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Demande de creation d'une permission (SEC-F-002). Le code est l'identifiant fonctionnel unique.
- * Aucune contrainte de format n'est imposee sur le code tant que la convention de nommage n'est pas
- * arbitree (C3, DEC-ALIGN-01) : seule sa presence et sa taille sont validees.
+ * Demande de creation d'une permission. Le code est l'identifiant fonctionnel unique. Aucune
+ * contrainte de format n'est imposee sur le code tant que la convention de nommage n'est pas
+ * arbitree: seule sa presence et sa taille sont validees.
  */
 public record PermissionCreateRequest(
     @NotBlank @Size(max = 128) String code,

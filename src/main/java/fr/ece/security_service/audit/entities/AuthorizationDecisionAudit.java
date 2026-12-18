@@ -16,9 +16,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Audit des decisions d'autorisation sensibles (SEC-F-015, SEC-NF-008) : acteur, service appelant,
- * action, ressource, resultat, motif et correlation. Ligne append-only ; jamais de secret, ni
- * token, ni payload complet (R33). Aucune donnee personnelle superflue n'est stockee.
+ * Audit des decisions d'autorisation sensibles: acteur, service appelant, action, ressource,
+ * resultat, motif et correlation. Ligne append-only; jamais de secret, ni token, ni payload
+ * complet. Aucune donnee personnelle superflue n'est stockee.
  */
 @Entity
 @Table(name = "authorization_decision_audit")

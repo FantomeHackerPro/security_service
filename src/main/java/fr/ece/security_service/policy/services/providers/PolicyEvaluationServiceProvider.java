@@ -23,15 +23,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Moteur d'evaluation des politiques (SEC-F-008 ; DEC-S8-01/02/03/04). Lecture seule, bornee (R9).
- * Deterministe : les politiques applicables sont ordonnees par specificite decroissante ({@code
- * PROJECT} &gt; {@code ORGANIZATION} &gt; {@code PLATFORM}), puis {@code priority} decroissante,
- * puis {@code code} croissant (DEC-S8-03). Le resultat obeit a <b>deny-overrides</b> : un {@code
- * DENY} correspondant l'emporte ; un {@code ALLOW} correspondant n'accorde rien (DEC-S8-02).
+ * Moteur d'evaluation des politiques. Lecture seule, bornee. Deterministe: les politiques
+ * applicables sont ordonnees par specificite decroissante ({@code PROJECT} &gt; {@code
+ * ORGANIZATION} &gt; {@code PLATFORM}), puis {@code priority} decroissante, puis {@code code}
+ * croissant. Le resultat obeit a <b>deny-overrides</b>: un {@code DENY} correspondant l'emporte; un
+ * {@code ALLOW} correspondant n'accorde rien.
  *
- * <p>Une definition nulle/vide rend la politique inerte ; une definition stockee illisible (ligne
- * anterieure au branchement S8) est traitee comme non correspondante et journalisee, afin de ne
- * jamais interrompre une decision (fail-closed : elle n'accorde aucun droit).
+ * <p>Une definition nulle/vide rend la politique inerte; une definition stockee illisible (ligne
+ * anterieure au branchement) est traitee comme non correspondante et journalisee, afin de ne jamais
+ * interrompre une decision (fail-closed: elle n'accorde aucun droit).
  */
 @Service
 public class PolicyEvaluationServiceProvider implements PolicyEvaluationService {
@@ -115,9 +115,9 @@ public class PolicyEvaluationServiceProvider implements PolicyEvaluationService 
   }
 
   /**
-   * Empreinte deterministe des politiques correspondantes (DEC-S8-04) : {@code code@version} dans
-   * l'ordre d'application si la concatenation tient en {@value #MAX_VERSION_LENGTH} caracteres,
-   * sinon SHA-256 tronque. Aucune correspondance -&gt; {@code null}.
+   * Empreinte deterministe des politiques correspondantes: {@code code@version} dans l'ordre
+   * d'application si la concatenation tient en {@value #MAX_VERSION_LENGTH} caracteres, sinon
+   * SHA-256 tronque. Aucune correspondance -&gt; {@code null}.
    */
   private static String versionOf(List<AuthorizationPolicy> matching) {
     if (matching.isEmpty()) {

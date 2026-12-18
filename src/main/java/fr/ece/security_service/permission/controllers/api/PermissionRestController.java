@@ -29,10 +29,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Administration du catalogue de permissions (SEC-F-002). Controleur fin : delegue au service, ne
- * manipule que des DTO (R4). Lecture reservee a {@code security.permission.read}, ecriture a {@code
- * security.permission.manage} (R31). L'acteur auteur est derive du JWT valide, jamais du corps
- * (R18).
+ * Administration du catalogue de permissions. Controleur fin: delegue au service, ne manipule que
+ * des DTO. Lecture reservee a {@code security.permission.read}, ecriture a {@code
+ * security.permission.manage}. L'acteur auteur est derive du JWT valide, jamais du corps.
  */
 @RestController
 @RequestMapping("/api/v1/permissions")

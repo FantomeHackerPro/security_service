@@ -7,10 +7,10 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
 /**
- * Demande d'affectation d'un role a un acteur dans une portee (SEC-F-004, SEC-F-005). Le role est
- * reference par son code fonctionnel stable (resolu via {@code RoleService}, R5). La portee est
- * unique (OPEN-SEC-05) : {@code scopeId} doit etre nul pour {@code PLATFORM}, renseigne sinon (le
- * controle de coherence est fait par le provider, R16).
+ * Demande d'affectation d'un role a un acteur dans une portee. Le role est reference par son code
+ * fonctionnel stable (resolu via {@code RoleService}). La portee est unique : {@code scopeId} doit
+ * etre nul pour {@code PLATFORM}, renseigne sinon (le controle de coherence est fait par le
+ * provider).
  */
 public record RoleAssignmentCreateRequest(
     @NotBlank @Size(max = 128) String subjectId,

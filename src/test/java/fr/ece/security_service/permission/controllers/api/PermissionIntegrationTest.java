@@ -24,8 +24,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Tests d'integration du module permission (SEC-F-002, AT-SEC-011, R15, R21) : persistance reelle
- * (Testcontainers), exposition controlee, journalisation d'audit et codes d'erreur.
+ * Tests d'integration du module permission: persistance reelle (Testcontainers), exposition
+ * controlee, journalisation d'audit et codes d'erreur.
  */
 @AutoConfigureMockMvc
 class PermissionIntegrationTest extends AbstractIntegrationTest {
@@ -131,8 +131,8 @@ class PermissionIntegrationTest extends AbstractIntegrationTest {
 
   @Test
   void rejectsInvalidBody() throws Exception {
-    // Le code est present mais vide : le corps est deserialisable, la validation Bean (@NotBlank)
-    // doit produire VALIDATION_ERROR (et non MALFORMED_REQUEST reserve aux corps illisibles).
+    // Le code est present mais vide: le corps est deserialisable, la validation Bean (@NotBlank)
+    // doit produire VALIDATION_ERROR (non MALFORMED_REQUEST reserve aux corps illisibles).
     mockMvc
         .perform(
             post("/api/v1/permissions")

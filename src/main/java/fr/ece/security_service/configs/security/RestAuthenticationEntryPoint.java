@@ -8,7 +8,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
-/** Reponse 401 en JSON pour une requete non authentifiee (R35). */
+/** Reponse 401 en JSON pour une requete non authentifiee. */
 @Component
 public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 

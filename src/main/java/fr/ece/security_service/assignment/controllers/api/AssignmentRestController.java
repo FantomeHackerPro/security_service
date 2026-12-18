@@ -30,10 +30,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Gestion des affectations de roles (SEC-F-004, SEC-F-005, SEC-F-013). Controleur fin : delegue au
- * service, ne manipule que des DTO (R4). Lecture reservee a {@code security.assignment.read},
- * ecriture a {@code security.assignment.manage} (R31). L'acteur auteur est derive du JWT valide,
- * jamais du corps (R18).
+ * Gestion des affectations de roles. Controleur fin: delegue au service, ne manipule que des DTO.
+ * Lecture reservee a {@code security.assignment.read}, ecriture a {@code
+ * security.assignment.manage}. L'acteur auteur est derive du JWT valide, jamais du corps.
  */
 @RestController
 @RequestMapping("/api/v1/assignments")
@@ -45,9 +44,14 @@ public class AssignmentRestController {
   private static final String MANAGE = "hasAuthority('security.assignment.manage')";
 
   private final AssignmentService assignmentService;
+  private final fr.ece.security_service.integration.identity.PermissionsSyncService
+      permissionsSyncService;
 
-  public AssignmentRestController(AssignmentService assignmentService) {
+  public AssignmentRestController(
+      AssignmentService assignmentService,
+      fr.ece.security_service.integration.identity.PermissionsSyncService permissionsSyncService) {
     this.assignmentService = assignmentService;
+    this.permissionsSyncService = permissionsSyncService;
   }
 
   @PostMapping
@@ -87,6 +91,15 @@ public class AssignmentRestController {
   @Operation(summary = "Consulter une affectation")
   public AssignmentResponse findById(@PathVariable UUID id) {
     return assignmentService.findById(id);
+  }
+
+  @PostMapping("/permissions/resync")
+  @PreAuthorize(MANAGE)
+  @Operation(
+      summary = "Resynchroniser les claims permissions de tous les sujets actifs chez Identity")
+  public fr.ece.security_service.integration.identity.dtos.response.PermissionsResyncResponse
+      resyncPermissions() {
+    return permissionsSyncService.resyncAll();
   }
 
   @PostMapping("/{id}/state")

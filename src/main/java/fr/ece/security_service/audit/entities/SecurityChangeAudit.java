@@ -15,9 +15,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Historique des changements de droits : roles, permissions, politiques et affectations (SEC-F-014,
- * SEC-NF-008). Ligne append-only : jamais modifiee ni supprimee. {@code beforeState}/{@code
- * afterState} contiennent un diff expurge (SEC-F-015, R33), jamais de payload complet.
+ * Historique des changements de droits : roles, permissions, politiques et affectations. Ligne
+ * append-only : jamais modifiee ni supprimee. {@code beforeState}/{@code afterState} contiennent un
+ * diff expurge, jamais de payload complet.
  */
 @Entity
 @Table(name = "security_change_audit")

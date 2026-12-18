@@ -4,7 +4,7 @@ import fr.ece.security_service.permission.dtos.response.PermissionResponse;
 import fr.ece.security_service.permission.entities.Permission;
 import org.mapstruct.Mapper;
 
-/** Conversion entite -> DTO de reponse pour le catalogue de permissions (SEC-F-002). */
+/** Conversion entite -> DTO de reponse pour le catalogue de permissions. */
 @Mapper(componentModel = "spring")
 public interface PermissionMapper {
 

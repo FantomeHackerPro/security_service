@@ -16,6 +16,10 @@ security:
       - ${SECURITY_CORS_ALLOWED_ORIGIN:http://localhost:4200}
   jwt:
     issuer-uri: ${SECURITY_JWT_ISSUER_URI:http://localhost:8080/realms/aspen}
+    jwk-set-uri: ${SECURITY_JWT_JWK_SET_URI:}
+    # Audience dédiée du service (à valider côté realm Keycloak).
+    audiences:
+      - ${SECURITY_JWT_AUDIENCES:security-service}
 
 logging:
   level:

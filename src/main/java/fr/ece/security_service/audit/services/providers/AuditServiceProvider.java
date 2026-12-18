@@ -4,8 +4,11 @@ import fr.ece.security_service.audit.dtos.request.AuthorizationDecisionAuditComm
 import fr.ece.security_service.audit.dtos.request.SecurityChangeAuditCommand;
 import fr.ece.security_service.audit.dtos.response.AuthorizationDecisionAuditResponse;
 import fr.ece.security_service.audit.dtos.response.SecurityChangeAuditResponse;
+import fr.ece.security_service.audit.dtos.response.SecuritySignalResponse;
 import fr.ece.security_service.audit.entities.AuthorizationDecisionAudit;
 import fr.ece.security_service.audit.entities.SecurityChangeAudit;
+import fr.ece.security_service.audit.entities.SecuritySignalType;
+import fr.ece.security_service.audit.events.SecuritySignalPublishedEvent;
 import fr.ece.security_service.audit.mapper.AuthorizationDecisionAuditMapper;
 import fr.ece.security_service.audit.mapper.SecurityChangeAuditMapper;
 import fr.ece.security_service.audit.repository.AuthorizationDecisionAuditRepository;
@@ -13,11 +16,15 @@ import fr.ece.security_service.audit.repository.SecurityChangeAuditRepository;
 import fr.ece.security_service.audit.services.AuditService;
 import fr.ece.security_service.common.dtos.response.PagedResponse;
 import fr.ece.security_service.configs.CorrelationIdFilter;
+import fr.ece.security_service.enums.Decision;
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import org.slf4j.MDC;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -27,8 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 /**
- * Implementation du service d'audit (SEC-F-014, SEC-F-015). Transactions courtes, sans appel reseau
- * (R7) ; ecriture append-only ; consultation bornee (R9).
+ * Implementation du service d'audit. Transactions courtes, sans appel reseau ; ecriture append-only
+ * ; consultation bornee.
  */
 @Service
 public class AuditServiceProvider implements AuditService {
@@ -37,12 +44,21 @@ public class AuditServiceProvider implements AuditService {
   private static final int MAX_PAGE_SIZE = 100;
   private static final int DEFAULT_PAGE_SIZE = 20;
 
+  /**
+   * Ordre du flux federe: du plus recent au plus ancien, tie-break deterministe par identifiant.
+   */
+  private static final Comparator<SecuritySignalResponse> SIGNAL_ORDER =
+      Comparator.comparing(SecuritySignalResponse::occurredAt)
+          .thenComparing(SecuritySignalResponse::id)
+          .reversed();
+
   private final SecurityChangeAuditRepository changeRepository;
   private final AuthorizationDecisionAuditRepository decisionRepository;
   private final SecurityChangeAuditMapper changeMapper;
   private final AuthorizationDecisionAuditMapper decisionMapper;
   private final AuditSanitizer sanitizer;
   private final Clock clock;
+  private final ApplicationEventPublisher eventPublisher;
 
   public AuditServiceProvider(
       SecurityChangeAuditRepository changeRepository,
@@ -50,13 +66,15 @@ public class AuditServiceProvider implements AuditService {
       SecurityChangeAuditMapper changeMapper,
       AuthorizationDecisionAuditMapper decisionMapper,
       AuditSanitizer sanitizer,
-      Clock clock) {
+      Clock clock,
+      ApplicationEventPublisher eventPublisher) {
     this.changeRepository = changeRepository;
     this.decisionRepository = decisionRepository;
     this.changeMapper = changeMapper;
     this.decisionMapper = decisionMapper;
     this.sanitizer = sanitizer;
     this.clock = clock;
+    this.eventPublisher = eventPublisher;
   }
 
   @Override
@@ -82,6 +100,7 @@ public class AuditServiceProvider implements AuditService {
             .occurredAt(clock.instant())
             .build();
     changeRepository.save(entity);
+    eventPublisher.publishEvent(new SecuritySignalPublishedEvent(toSignal(entity)));
   }
 
   @Override
@@ -110,6 +129,7 @@ public class AuditServiceProvider implements AuditService {
             .evaluatedAt(clock.instant())
             .build();
     decisionRepository.save(entity);
+    eventPublisher.publishEvent(new SecuritySignalPublishedEvent(toSignal(entity)));
   }
 
   @Override
@@ -130,6 +150,76 @@ public class AuditServiceProvider implements AuditService {
     List<AuthorizationDecisionAuditResponse> content =
         result.getContent().stream().map(decisionMapper::toResponse).toList();
     return toPagedResponse(result, content);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public long countDecisions(Decision decision) {
+    Objects.requireNonNull(decision, "decision");
+    return decisionRepository.countByDecision(decision);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public PagedResponse<SecuritySignalResponse> findSignals(int page, int size) {
+    if (page < 0) {
+      throw new IllegalArgumentException("page must be >= 0");
+    }
+    int boundedSize = size < MIN_PAGE_SIZE ? DEFAULT_PAGE_SIZE : Math.min(size, MAX_PAGE_SIZE);
+    // Fusion de deux sources triees par date decroissante: charger les (page+1)*size premiers
+    // elements de chaque source suffit pour reconstituer la tranche demandee du flux global.
+    int fetch = (page + 1) * boundedSize;
+    Pageable changePageable = PageRequest.of(0, fetch, Sort.by(Sort.Direction.DESC, "occurredAt"));
+    Pageable decisionPageable =
+        PageRequest.of(0, fetch, Sort.by(Sort.Direction.DESC, "evaluatedAt"));
+    List<SecuritySignalResponse> merged = new ArrayList<>(fetch * 2);
+    changeRepository.findAll(changePageable).forEach(change -> merged.add(toSignal(change)));
+    decisionRepository
+        .findAll(decisionPageable)
+        .forEach(decision -> merged.add(toSignal(decision)));
+    merged.sort(SIGNAL_ORDER);
+    long total = changeRepository.count() + decisionRepository.count();
+    int from = page * boundedSize;
+    List<SecuritySignalResponse> content =
+        from >= merged.size()
+            ? List.of()
+            : List.copyOf(merged.subList(from, Math.min(from + boundedSize, merged.size())));
+    int totalPages = (int) ((total + boundedSize - 1) / boundedSize);
+    return new PagedResponse<>(content, page, boundedSize, total, totalPages);
+  }
+
+  private SecuritySignalResponse toSignal(SecurityChangeAudit entity) {
+    return new SecuritySignalResponse(
+        SecuritySignalType.ACCESS_CHANGE,
+        entity.getId(),
+        entity.getOccurredAt(),
+        entity.getActorId(),
+        entity.getClientService(),
+        entity.getScopeType(),
+        entity.getScopeId(),
+        entity.getChangeType(),
+        entity.getTargetType(),
+        entity.getTargetId(),
+        null,
+        null,
+        entity.getCorrelationId());
+  }
+
+  private SecuritySignalResponse toSignal(AuthorizationDecisionAudit entity) {
+    return new SecuritySignalResponse(
+        SecuritySignalType.AUTHORIZATION_DECISION,
+        entity.getId(),
+        entity.getEvaluatedAt(),
+        entity.getActorId(),
+        entity.getClientService(),
+        entity.getScopeType(),
+        entity.getScopeId(),
+        null,
+        null,
+        null,
+        entity.getDecision(),
+        entity.getReasonCode(),
+        entity.getCorrelationId());
   }
 
   private Pageable pageable(int page, int size, String sortProperty) {

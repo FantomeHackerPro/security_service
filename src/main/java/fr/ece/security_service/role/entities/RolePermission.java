@@ -13,10 +13,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Association role ↔ permission (SEC-F-003, PRD §14). La permission est referencee par son
- * identifiant logique : aucun acces au repository du module permission (R5), la resolution du code
- * passe par l'interface {@code PermissionService}. L'unicite (role_id, permission_id) garantit
- * l'idempotence des affectations (R14).
+ * Association role ↔ permission. La permission est referencee par son identifiant logique: aucun
+ * acces au repository du module permission, la resolution du code passe par l'interface {@code
+ * PermissionService}. L'unicite (role_id, permission_id) garantit l'idempotence des affectations.
  */
 @Entity
 @Table(

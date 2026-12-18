@@ -24,8 +24,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Tests d'integration du module audit (AT-SEC-011/012) : persistance reelle (Testcontainers),
- * exposition controlee et expurgation des etats.
+ * Tests d'integration du module audit: persistance reelle (Testcontainers), exposition controlee et
+ * expurgation des etats.
  */
 @AutoConfigureMockMvc
 class AuditIntegrationTest extends AbstractIntegrationTest {

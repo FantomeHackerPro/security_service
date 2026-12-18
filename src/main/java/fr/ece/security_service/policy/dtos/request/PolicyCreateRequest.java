@@ -7,10 +7,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Demande de creation d'une politique (SEC-F-020). Le code est l'identifiant fonctionnel unique.
- * {@code definition} est une regle opaque, conservee telle quelle (DEC-POLICY-01) ; {@code
- * scopeType} par defaut {@code PLATFORM} si absent ; {@code priority} par defaut {@code 0} si
- * absent.
+ * Demande de creation d'une politique. Le code est l'identifiant fonctionnel unique. {@code
+ * definition} est une regle opaque, conservee telle quelle; {@code scopeType} par defaut {@code
+ * PLATFORM} si absent; {@code priority} par defaut {@code 0} si absent.
  */
 public record PolicyCreateRequest(
     @NotBlank @Size(max = 128) String code,

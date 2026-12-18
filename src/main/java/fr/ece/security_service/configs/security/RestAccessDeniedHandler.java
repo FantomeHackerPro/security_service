@@ -8,7 +8,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 
-/** Reponse 403 en JSON pour un acces refuse (R35). */
+/** Reponse 403 en JSON pour un acces refuse. */
 @Component
 public class RestAccessDeniedHandler implements AccessDeniedHandler {
 

@@ -29,9 +29,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Administration des politiques (SEC-F-020). Controleur fin : delegue au service, ne manipule que
- * des DTO (R4). Lecture reservee a {@code security.policy.read}, ecriture a {@code
- * security.policy.manage} (R31). L'acteur auteur est derive du JWT valide, jamais du corps (R18).
+ * Administration des politiques. Controleur fin: delegue au service, ne manipule que des DTO.
+ * Lecture reservee a {@code security.policy.read}, ecriture a {@code security.policy.manage}.
+ * L'acteur auteur est derive du JWT valide, jamais du corps.
  */
 @RestController
 @RequestMapping("/api/v1/policies")

@@ -12,7 +12,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** Verifie le schema JSON unifie des reponses de securite (R13, R35). */
+/** Verifie le schema JSON unifie des reponses de securite. */
 class SecurityErrorResponseWriterTest {
 
   private final ObjectMapper objectMapper = new ObjectMapper();
