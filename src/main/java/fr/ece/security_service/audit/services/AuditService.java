@@ -4,6 +4,7 @@ import fr.ece.security_service.audit.dtos.request.AuthorizationDecisionAuditComm
 import fr.ece.security_service.audit.dtos.request.SecurityChangeAuditCommand;
 import fr.ece.security_service.audit.dtos.response.AuthorizationDecisionAuditResponse;
 import fr.ece.security_service.audit.dtos.response.SecurityChangeAuditResponse;
+import fr.ece.security_service.audit.dtos.response.SecuritySignalResponse;
 import fr.ece.security_service.common.dtos.response.PagedResponse;
 import fr.ece.security_service.enums.Decision;
 
@@ -27,4 +28,10 @@ public interface AuditService {
 
   /** Nombre de decisions journalisees pour un resultat donne (ALLOW/DENY). */
   long countDecisions(Decision decision);
+
+  /**
+   * Federation des signaux de securite existants (changements de droits et decisions), fusionnes en
+   * un flux unique trie du plus recent au plus ancien, pagine et borne.
+   */
+  PagedResponse<SecuritySignalResponse> findSignals(int page, int size);
 }
